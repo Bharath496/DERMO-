@@ -8,7 +8,7 @@ const Database = require('better-sqlite3');
 const email = String(process.argv[2] || '').trim().toLowerCase();
 const reset = process.argv[3] === '--reset';
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { console.error('Usage: npm run admin:create -- admin@example.com'); process.exit(1); }
-const file = path.resolve(process.env.DATABASE_FILE || path.join(__dirname,'..','.data','clinic.sqlite'));
+const file = path.resolve(process.env.DATABASE_FILE || path.join(process.env.WEENY_DATA_DIR || path.join(__dirname,'..','.data'),'clinic.sqlite'));
 fs.mkdirSync(path.dirname(file),{recursive:true});
 const db=new Database(file);db.exec(`CREATE TABLE IF NOT EXISTS admins(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT NOT NULL UNIQUE COLLATE NOCASE,password_hash TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')),last_login_at TEXT)`);
 function hiddenPassword(prompt){return new Promise((resolve,reject)=>{if(!process.stdin.isTTY||!process.stdin.setRawMode)return reject(new Error('Run this command in an interactive terminal.'));process.stdout.write(prompt);process.stdin.setEncoding('utf8');process.stdin.setRawMode(true);process.stdin.resume();let value='';const onData=key=>{if(key==='\u0003'){process.stdin.setRawMode(false);process.stdin.pause();process.stdout.write('\n');process.exit(130);}if(key==='\r'||key==='\n'){process.stdin.removeListener('data',onData);process.stdin.setRawMode(false);process.stdin.pause();process.stdout.write('\n');resolve(value);return;}if(key==='\u007f'||key==='\b'){value=value.slice(0,-1);return;}if(key.length===1&&key>=' '){value+=key;}};process.stdin.on('data',onData);});}

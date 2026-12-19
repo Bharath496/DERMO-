@@ -4,7 +4,7 @@ const fs=require('node:fs');
 require('dotenv').config({path:path.resolve(__dirname,'..','.env')});
 const Database=require('better-sqlite3');
 const {parseKey,encryptFile}=require('./backup-crypto');
-const source=path.resolve(process.env.DATABASE_FILE||path.join(__dirname,'..','.data','clinic.sqlite'));
+const source=path.resolve(process.env.DATABASE_FILE||path.join(process.env.WEENY_DATA_DIR||path.join(__dirname,'..','.data'),'clinic.sqlite'));
 const target=process.argv[2]?path.resolve(process.argv[2]):'';
 if(!target){console.error('Usage: npm run db:backup -- <encrypted-backup-file.rdcb>');process.exit(1);}
 if(target===source){console.error('Backup path must differ from the live database.');process.exit(1);}

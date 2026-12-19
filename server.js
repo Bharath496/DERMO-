@@ -13,8 +13,9 @@ const PDFDocument = require("pdfkit");
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "127.0.0.1";
+const DATA_DIR = process.env.WEENY_DATA_DIR || path.join(__dirname, ".data");
 const DATA_FILE = path.resolve(
-  process.env.DATABASE_FILE || path.join(__dirname, ".data", "clinic.sqlite"),
+  process.env.DATABASE_FILE || path.join(DATA_DIR, "clinic.sqlite"),
 );
 fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
 function developmentSecrets() {

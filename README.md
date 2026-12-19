@@ -51,7 +51,7 @@ npm run dev
 
 Open `http://127.0.0.1:3000`. Local development creates random session and encryption keys in `.data/dev-secrets.json` so local restarts can still read the local database. Both files are git-ignored. This file is for local development only: set independent production secrets through a secrets manager and never accept real patient information on an unreviewed local or preview deployment.
 
-The default database is `.data/clinic.sqlite`, created on first start. Set `DATABASE_FILE` in `.env` to use a different path. Database schema changes are applied from `migrations/` and tracked in `schema_migrations`.
+The default database is `.data/clinic.sqlite`, created on first start. Set `DATABASE_FILE` in `.env` to use a different path; on Weeny Cloud, the app instead defaults to `$WEENY_DATA_DIR/clinic.sqlite` so data survives code releases and server restarts. Database schema changes are applied from `migrations/` and tracked in `schema_migrations`.
 
 ## Admin account setup
 
@@ -75,6 +75,7 @@ Copy `.env.example` and set production secrets outside source control:
 | `PORT`                  | HTTP port, default `3000`.                                                                                                                                                        |
 | `HOST`                  | Bind address, default `127.0.0.1`; use `0.0.0.0` in a container behind HTTPS.                                                                                                     |
 | `DATABASE_FILE`         | SQLite file path; mount a persistent volume at its parent directory.                                                                                                              |
+| `WEENY_DATA_DIR`       | Supplied by Weeny Cloud. The app uses this persistent directory if `DATABASE_FILE` is not explicitly set.                                                                         |
 | `SESSION_SECRET`        | At least 32 random characters used to sign admin session cookies. Required in production.                                                                                         |
 | `DATA_ENCRYPTION_KEY`   | Base64 encoding of exactly 32 random bytes. Required in production; encrypts patient name, phone, email, age, optional reason and admin notes.                                    |
 | `BACKUP_ENCRYPTION_KEY` | Independent base64 encoding of exactly 32 random bytes. Required in production; encrypts every backup with AES-256-GCM. Store separately from both the database and backup files. |
@@ -91,6 +92,14 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 Use the three outputs for `SESSION_SECRET`, `DATA_ENCRYPTION_KEY` and `BACKUP_ENCRYPTION_KEY`, in that order. Keep both encryption keys in a secrets manager, separate from the database and backups. Losing or changing the data key without re-encrypting the database makes encrypted patient fields unrecoverable; losing the backup key makes encrypted backups unrecoverable. Local development keys are randomly generated but are not a substitute for production secret management.
 
 ## Production deployment
+
+### Free persistent hosting with Weeny Cloud
+
+Weeny's free server provides persistent disk storage for SQLite, a stable HTTPS app URL, and no card requirement. The free server sleeps after 30 minutes idle, and the first visitor may see a wake-up delay. App data stays on persistent storage at `WEENY_DATA_DIR`; keep backups because provider snapshots are periodic and do not guarantee zero data loss. Review the provider's current limits before launch.
+
+The repository is configured to place its SQLite database under `WEENY_DATA_DIR` when the host supplies it. From this repository directory, use the Weeny CLI to sign in and create a free server, then push the app with `npm ci` as its build command and `npm start` as its start command. Expose port `3000` to receive a permanent `onweeny.com` URL. Set `HOST=0.0.0.0`, `NODE_ENV=production`, `PORT=3000`, `SESSION_SECRET`, `DATA_ENCRYPTION_KEY`, and `BACKUP_ENCRYPTION_KEY` as encrypted app environment values before public use. Do not upload `.env`, `.data`, or a local database.
+
+Weeny free hosting is suitable for a small launch with persistent appointments, but it is not always-on hosting and does not include a production SLA. Configure encrypted backups, clinic-approved retention and privacy settings, and a recovery procedure before accepting real patient information. The first live release also needs an administrator account; create it in an interactive server shell with `npm run admin:create -- <admin-email>`.
 
 ### One-click deployment with persistent SQLite storage
 
