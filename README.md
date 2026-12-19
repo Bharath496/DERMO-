@@ -107,7 +107,7 @@ The app can run on Altare's Always Free GitHub app hosting: Git pushes can deplo
 
 Create an app from `Bharath496/DERMO-` in the Altare console, connect the GitHub repository, select Node.js 24 (or 22), use `npm ci` for install and `npm start` for start, and set `/api/health` as the health check. The app binds to `0.0.0.0` automatically when Altare sets `ALTARE=1`. Keep a single app instance and leave its database at the default `.data/clinic.sqlite` so the SQLite database and session store use the app's persistent storage. Keep snapshots and encrypted off-host backups; verify a restore before using real patient data.
 
-Set encrypted app variables before accepting bookings: `NODE_ENV=production`, a unique `SESSION_SECRET`, and independent `DATA_ENCRYPTION_KEY` and `BACKUP_ENCRYPTION_KEY` values. Generate them locally with the command below; do not commit or send the output to GitHub:
+Set encrypted app variables before accepting bookings: `NODE_ENV=production`, `TRUST_PROXY=1`, a unique `SESSION_SECRET`, and independent `DATA_ENCRYPTION_KEY` and `BACKUP_ENCRYPTION_KEY` values. `TRUST_PROXY=1` is needed for secure cookies behind Altare's HTTPS proxy. Generate the keys locally with the command below; do not commit or send the output to GitHub:
 
 ```powershell
 node -e "const c=require('node:crypto'); console.log(c.randomBytes(48).toString('base64')); console.log(c.randomBytes(32).toString('base64')); console.log(c.randomBytes(32).toString('base64'))"
