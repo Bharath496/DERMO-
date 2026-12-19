@@ -92,6 +92,24 @@ Use the three outputs for `SESSION_SECRET`, `DATA_ENCRYPTION_KEY` and `BACKUP_EN
 
 ## Production deployment
 
+### One-click deployment with persistent SQLite storage
+
+This project includes a Render Blueprint for the complete Express website and booking backend. It provisions one Docker web service, an attached 1 GB persistent disk at `/data`, and independent production session, patient-data encryption, and backup-encryption keys. The single-instance persistent disk is required by this SQLite deployment; do not scale this service horizontally or deploy the SQLite database to an ephemeral serverless filesystem.
+
+[Deploy this repository with Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FBharath496%2FDERMO-). Render requires an account and a paid service with persistent storage. Review the Blueprint resources and pricing in Render before confirming deployment. The first deployment will not accept bookings until an administrator is created and the clinic's privacy notice and retention policy are configured.
+
+After the service is live, open its Shell in Render and create the first administrator. The command prompts for a password without echoing it:
+
+```sh
+npm run admin:create -- clinic-admin@example.com
+```
+
+Then open `/admin`, set a clinic-approved privacy notice and retention policy, verify the public contact/location details, and configure encrypted off-host backups. Keep the database on the mounted disk; deploys and restarts preserve `/data`.
+
+### Vercel
+
+The current Vercel serverless filesystem cannot persist the SQLite file or share SQLite-backed sessions across function instances. This project intentionally does not include a Vercel configuration that would make the booking interface appear live while risking appointment loss. A Vercel deployment requires migrating the persistence and session layers to managed shared storage (for example, Neon PostgreSQL and a shared session store), then running the booking conflict and recovery checks against that database before production traffic is enabled.
+
 1. Build and run the included Docker image, or install dependencies with `npm ci --omit=dev` on a supported Node host.
 2. Mount persistent, encrypted storage at `/data` when using the Docker image. The container uses the non-root Node user and listens on port `3000`.
 3. Provide `NODE_ENV=production`, a unique session secret, independent 32-byte data and backup encryption keys, and a persistent database path through the hosting platform's secret manager.
