@@ -1,0 +1,1 @@
+UPDATE settings SET value='["Heat rash / skin allergy","Skin rash / itching","Acne / acne marks","Eczema / dermatitis","Psoriasis","Pigmentation / dark spots","Hair fall / scalp concerns","Skin infection concern","Nail concern","Cosmetic skin concern","Other skin concern"]' WHERE key='services_json';

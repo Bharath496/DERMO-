@@ -1,0 +1,13 @@
+.print-sheet{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body *{visibility:hidden!important}
+  .print-sheet,.print-sheet *{visibility:visible!important}
+  .print-sheet{display:block!important;position:fixed;inset:0;width:100%;height:100%;padding:12mm;background:#fff;color:#17231e;font:11pt Arial,sans-serif}
+  .print-sheet h2{font:bold 20pt Arial,sans-serif;letter-spacing:.02em;color:#204b3f;margin:0 0 5mm}
+  .print-sheet h3{font:bold 13pt Arial,sans-serif;margin:10mm 0 5mm}
+  .print-sheet>p{font-size:9pt;line-height:1.5}
+  .print-sheet dl{display:grid;grid-template-columns:40mm 1fr;gap:4mm;margin:8mm 0}
+  .print-sheet dt{font-weight:bold;color:#66736c}
+  .print-sheet dd{margin:0;color:#1e2e28}
+}

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f4" />
+    <title>Clinic admin | Ramkumar Dermo Clinic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/admin.css" />
+    <link rel="stylesheet" href="/theme.css" />
+    <script src="/admin.js" defer></script>
+  </head>
+  <body class="admin-body">
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="brand-icon">R<span>+</span></span
+        ><span class="brand-type"
+          ><b>RAMKUMAR</b><small>CLINIC ADMIN</small></span
+        ></a
+      ><a href="/" class="quiet-link">View public website ↗</a>
+    </header>
+    <main class="admin-main shell">
+      <section id="login-panel" class="manage-card admin-login">
+        <p class="eyebrow">AUTHORISED CLINIC STAFF</p>
+        <h1>Staff sign in.</h1>
+        <p>Appointment details are visible only to clinic administrators.</p>
+        <form id="login-form" class="admin-login-form">
+          <label class="form-label"
+            >Email<input
+              class="form-control"
+              type="email"
+              id="login-email"
+              autocomplete="username"
+              required /></label
+          ><label class="form-label"
+            >Password<input
+              class="form-control"
+              type="password"
+              id="login-password"
+              autocomplete="current-password"
+              required /></label
+          ><button class="button" type="submit">Sign in <span>→</span></button>
+        </form>
+        <div id="login-error" class="alert alert-error" hidden></div>
+      </section>
+      <section id="dashboard" hidden>
+        <div class="admin-heading">
+          <div>
+            <p class="eyebrow">CLINIC OPERATIONS</p>
+            <h1>Appointment <em>desk.</em></h1>
+            <p id="admin-identity" class="admin-identity"></p>
+          </div>
+          <button id="logout" class="button button-quiet" type="button">
+            Sign out
+          </button>
+        </div>
+        <div
+          id="admin-message"
+          class="admin-message"
+          role="status"
+          hidden
+        ></div>
+        <div id="booking-readiness" class="readiness-warning" hidden></div>
+        <div class="stat-grid" id="stats"></div>
+        <div class="admin-tabs" role="tablist">
+          <button
+            type="button"
+            class="admin-tab active"
+            data-tab="appointments"
+            role="tab"
+          >
+            Appointments</button
+          ><button
+            type="button"
+            class="admin-tab"
+            data-tab="availability"
+            role="tab"
+          >
+            Availability &amp; holidays</button
+          ><button
+            type="button"
+            class="admin-tab"
+            data-tab="settings"
+            role="tab"
+          >
+            Clinic settings
+          </button>
+        </div>
+        <section class="admin-pane active" data-pane="appointments">
+          <div class="pane-head">
+            <div>
+              <h2>Appointments</h2>
+              <p>
+                Online bookings reserve the selected time immediately. Staff
+                can review details, reschedule or cancel a booking.
+              </p>
+            </div>
+          </div>
+          <div class="filter-row">
+            <label class="form-label"
+              >Search<input
+                type="text"
+                id="search-q"
+                class="form-control"
+                placeholder="Name, phone or reference" /></label
+            ><label class="form-label"
+              >Status<select id="filter-status" class="form-control">
+                <option value="">All statuses</option>
+                <option value="REQUEST_RECEIVED">Request received</option>
+                <option value="CONFIRMED">Confirmed</option>
+                <option value="REJECTED">Rejected</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select></label
+            ><label class="form-label"
+              >Date<input
+                id="filter-day"
+                type="date"
+                class="form-control" /></label
+            ><button
+              id="clear-filter"
+              class="button button-quiet"
+              type="button"
+            >
+              Clear
+            </button>
+          </div>
+          <div id="appointments-list" class="appointments-list"></div>
+        </section>
+        <section class="admin-pane" data-pane="availability" hidden>
+          <div class="pane-head">
+            <div>
+              <h2>Availability &amp; holidays</h2>
+              <p>
+                Weekly opening hours and appointment duration are set in Clinic
+                settings.
+              </p>
+            </div>
+          </div>
+          <div class="admin-columns">
+            <section class="admin-card">
+              <h3>Clinic holidays</h3>
+              <p>All appointments are unavailable on listed dates.</p>
+              <form id="holiday-form" class="inline-form">
+                <label class="form-label"
+                  >Date<input
+                    class="form-control"
+                    type="date"
+                    id="holiday-date"
+                    required /></label
+                ><label class="form-label"
+                  >Reason<input
+                    type="text"
+                    class="form-control"
+                    id="holiday-label"
+                    maxlength="80"
+                    placeholder="Optional" /></label
+                ><button class="button" type="submit">Add holiday</button>
+              </form>
+              <div id="holiday-list" class="simple-list"></div>
+            </section>
+            <section class="admin-card">
+              <h3>Block a time</h3>
+              <p>Block one open slot for staff or clinic needs.</p>
+              <form id="block-form" class="inline-form">
+                <label class="form-label"
+                  >Date<input
+                    class="form-control"
+                    type="date"
+                    id="block-date"
+                    required /></label
+                ><label class="form-label"
+                  >Time<select class="form-control" id="block-time" required>
+                    <option value="">Choose date first</option>
+                  </select></label
+                ><label class="form-label"
+                  >Reason<input
+                    type="text"
+                    class="form-control"
+                    id="block-reason"
+                    maxlength="100"
+                    placeholder="Optional" /></label
+                ><button class="button" type="submit">Block time</button>
+              </form>
+              <div id="blocked-list" class="simple-list"></div>
+            </section>
+          </div>
+        </section>
+        <section class="admin-pane" data-pane="settings" hidden>
+          <div class="pane-head">
+            <div>
+              <h2>Clinic settings</h2>
+              <p>
+                Changes affect the public booking calendar and contact details.
+              </p>
+            </div>
+          </div>
+          <form id="settings-form" class="admin-settings">
+            <section class="admin-card">
+              <h3>Contact &amp; consultation</h3>
+              <div class="settings-grid">
+                <label class="form-label"
+                  >Clinic phone<input
+                    type="text"
+                    class="form-control"
+                    id="setting-phone"
+                    inputmode="numeric"
+                    required /></label
+                ><label class="form-label"
+                  >WhatsApp number<input
+                    type="text"
+                    class="form-control"
+                    id="setting-whatsapp"
+                    inputmode="numeric"
+                    required /></label
+                ><label class="form-label"
+                  >Appointment duration (minutes)<input
+                    class="form-control"
+                    id="setting-duration"
+                    type="number"
+                    min="15"
+                    max="240"
+                    step="15"
+                    required
+                /></label>
+                <label class="form-label field-wide">Consultation reasons (one per line)<textarea class="form-control" id="setting-services" rows="7" maxlength="2500" required></textarea><small>These options help patients describe what they want to discuss. They are not diagnoses or a promise that a treatment is available. No fee is shown.</small></label>
+              </div>
+            </section>
+            <section class="admin-card">
+              <h3>Weekly opening hours</h3>
+              <p>
+                Leave a day blank to close bookings that day. Times are India
+                Standard Time.
+              </p>
+              <div id="schedule-fields" class="schedule-fields"></div>
+            </section>
+            <section class="admin-card">
+              <h3>Privacy notice &amp; record retention</h3>
+              <p>
+                Keep the clinic privacy notice and data-retention policy
+                current. Online booking remains open while these details are
+                finalised.
+              </p>
+              <label class="form-label"
+                >Approved privacy notice<textarea
+                  class="form-control"
+                  id="setting-privacy-notice"
+                  rows="6"
+                  maxlength="5000"
+                  placeholder="Include the responsible clinic identity, why booking details are collected, who can access them, how patients can request access/deletion, and a clinic contact."
+                ></textarea>
+              </label>
+              <label class="form-label"
+                >Keep appointment records for (days)<input
+                  class="form-control"
+                  id="setting-retention-days"
+                  type="number"
+                  min="0"
+                  max="3650"
+                  step="1"
+                  required
+              /></label>
+              <p>
+                Automatic deletion runs only when the clinic has approved and
+                configured a retention period. Booking remains open while this
+                policy is finalised.
+              </p>
+            </section>
+            <section class="admin-card">
+              <h3>Verified clinic location</h3>
+              <p>
+                The current address and map pin were supplied by the clinic.
+                Update them only with authorised premises details. Blank keeps
+                the location pending.
+              </p>
+              <label class="form-label"
+                >Premises address<input
+                  type="text"
+                  class="form-control"
+                  id="setting-address"
+                  maxlength="240"
+                  placeholder="725B, First Floor, SR Complex, Avinashi Road, Coimbatore - 641018" /></label
+              ><label class="form-label"
+                >Location note<input
+                  type="text"
+                  class="form-control"
+                  id="setting-location-note"
+                  maxlength="240"
+              /></label>
+              <div class="settings-grid"><label class="form-label">Map latitude<input class="form-control" id="setting-latitude" type="number" step="any" min="-90" max="90"></label><label class="form-label">Map longitude<input class="form-control" id="setting-longitude" type="number" step="any" min="-180" max="180"></label></div>
+            </section>
+            <div class="settings-actions">
+              <button class="button" type="submit">
+                Save clinic settings <span>→</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
