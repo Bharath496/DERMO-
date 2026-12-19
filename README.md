@@ -101,19 +101,21 @@ The repository is configured to place its SQLite database under `WEENY_DATA_DIR`
 
 Weeny free hosting is suitable for a small launch with persistent appointments, but it is not always-on hosting and does not include a production SLA. Configure encrypted backups, clinic-approved retention and privacy settings, and a recovery procedure before accepting real patient information. The first live release also needs an administrator account; create it in an interactive server shell with `npm run admin:create -- <admin-email>`.
 
-### One-click deployment with persistent SQLite storage
+### Free Git-connected deployment with Altare
 
-This project includes a Render Blueprint for the complete Express website and booking backend. It provisions one Docker web service, an attached 1 GB persistent disk at `/data`, and independent production session, patient-data encryption, and backup-encryption keys. The single-instance persistent disk is required by this SQLite deployment; do not scale this service horizontally or deploy the SQLite database to an ephemeral serverless filesystem.
+The app can run on Altare's Always Free GitHub app hosting: Git pushes can deploy automatically, the app receives an HTTPS `go.altare.global` address, and Altare documents SQLite use for a single-server app. The free plan has limited shared resources and no uptime SLA; do not enable paid upgrades, bolt purchases, or auto top-up for this project. Review the provider's current [free plan](https://altare.gg/en/pricing) and [App Hosting guide](https://docs.altare.gg/apps).
 
-[Deploy this repository with Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FBharath496%2FDERMO-). Render requires an account and a paid service with persistent storage. Review the Blueprint resources and pricing in Render before confirming deployment. The first deployment will not accept bookings until an administrator is created and the clinic's privacy notice and retention policy are configured.
+Create an app from `Bharath496/DERMO-` in the Altare console, connect the GitHub repository, select Node.js 24 (or 22), use `npm ci` for install and `npm start` for start, and set `/api/health` as the health check. The app binds to `0.0.0.0` automatically when Altare sets `ALTARE=1`. Keep a single app instance and leave its database at the default `.data/clinic.sqlite` so the SQLite database and session store use the app's persistent storage. Keep snapshots and encrypted off-host backups; verify a restore before using real patient data.
 
-After the service is live, open its Shell in Render and create the first administrator. The command prompts for a password without echoing it:
+Set encrypted app variables before accepting bookings: `NODE_ENV=production`, a unique `SESSION_SECRET`, and independent `DATA_ENCRYPTION_KEY` and `BACKUP_ENCRYPTION_KEY` values. Generate them locally with the command below; do not commit or send the output to GitHub:
 
-```sh
-npm run admin:create -- clinic-admin@example.com
+```powershell
+node -e "const c=require('node:crypto'); console.log(c.randomBytes(48).toString('base64')); console.log(c.randomBytes(32).toString('base64')); console.log(c.randomBytes(32).toString('base64'))"
 ```
 
-Then open `/admin`, set a clinic-approved privacy notice and retention policy, verify the public contact/location details, and configure encrypted off-host backups. Keep the database on the mounted disk; deploys and restarts preserve `/data`.
+For the first administrator, temporarily add `ADMIN_INITIAL_PASSWORD` as an encrypted app variable, then add and manually run a one-time command job with `npm run admin:create -- <admin-email>`. The password must be at least 12 characters. Remove `ADMIN_INITIAL_PASSWORD` immediately after the job succeeds, then sign in at `/admin`. Never put the password in the command itself, Git, or logs. Set the clinic-approved privacy notice and retention policy in the admin dashboard before accepting patient details.
+
+Then open `/admin`, set a clinic-approved privacy notice and retention policy, verify the public contact/location details, and configure encrypted off-host backups.
 
 ### Vercel
 

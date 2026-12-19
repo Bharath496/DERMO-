@@ -12,7 +12,7 @@ const Database = require("better-sqlite3");
 const PDFDocument = require("pdfkit");
 
 const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || (process.env.ALTARE === "1" ? "0.0.0.0" : "127.0.0.1");
 const DATA_DIR = process.env.WEENY_DATA_DIR || path.join(__dirname, ".data");
 const DATA_FILE = path.resolve(
   process.env.DATABASE_FILE || path.join(DATA_DIR, "clinic.sqlite"),
