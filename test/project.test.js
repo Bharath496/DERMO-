@@ -39,7 +39,7 @@ test("patient website exposes accessible booking, lookup, and emergency guidance
   }
   assert.match(html, /Skip to main content/);
   const app = read("public/app.js");
-  assert.ok(app.includes('$(".wizard-page").forEach'));
+  assert.ok(app.includes('$$(".wizard-page").forEach'));
   assert.equal(app.split("\n").some((line) => line.trimStart().startsWith('$(".wizard-page")')), false);
   assert.match(html, /medical emergency/i);
   assert.match(read("public/manage.html"), /id="lookup-form"/);
