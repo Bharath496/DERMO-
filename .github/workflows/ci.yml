@@ -2,7 +2,7 @@ name: Clinic app checks
 
 on:
   push:
-    branches: [main, production-rebuild]
+    branches: [main, production-rebuild, "upgrade/**"]
   pull_request:
     branches: [main]
 
