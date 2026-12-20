@@ -243,6 +243,7 @@
                   placeholder="Include the responsible clinic identity, why booking details are collected, who can access them, how patients can request access/deletion, and a clinic contact."
                 ></textarea>
               </label>
+              <label class="check-row"><input id="setting-privacy-approved" type="checkbox"><span>I confirm this exact privacy notice has been reviewed and approved by the clinic before online booking is enabled.</span></label>
               <label class="form-label"
                 >Keep appointment records for (days)<input
                   class="form-control"
@@ -253,6 +254,7 @@
                   step="1"
                   required
               /></label>
+              <label class="check-row"><input id="setting-retention-approved" type="checkbox"><span>I confirm this retention period has been approved by the clinic and reflects its records policy.</span></label>
               <p>
                 Automatic deletion runs only when the clinic has approved and
                 configured a retention period. Booking stays paused until the
@@ -281,6 +283,7 @@
                   maxlength="240"
               /></label>
               <div class="settings-grid"><label class="form-label">Map latitude<input class="form-control" id="setting-latitude" type="number" step="any" min="-90" max="90"></label><label class="form-label">Map longitude<input class="form-control" id="setting-longitude" type="number" step="any" min="-180" max="180"></label></div>
+              <label class="check-row"><input id="setting-location-verified" type="checkbox"><span>I confirm the address and map pin above are correct for the clinic premises.</span></label>
             </section>
             <div class="settings-actions">
               <button class="button" type="submit">
