@@ -543,17 +543,15 @@ app.get("/api/admin/appointments", requireAdmin, asyncHandler(async (req, res) =
   const day = String(req.query.day || "");
   const clauses = [];
   const args = [];
-  if (["REQUEST_RECEIVED", "CONFIRMED", "REJECTED", "CANCELLED"].includes(status)) { args.push(status); clauses.push(`status=$${args.length}`); }
-  if (validDate(day)) { args.push(day); clauses.push(`day=$${args.length}`); }
-  if (term) {
-    const idx = searchIndex(term);
-    args.push(idx, idx, `%${term}%`);
-    clauses.push(`(patient_name_index=$${args.length - 2} OR phone_index=$${args.length - 1} OR reference ILIKE $${args.length})`);
-  }
+  if (["REQUEST_RECEIVED", "CONFIRMED", "REJECTED", "CANCELLED"].includes(status)) { args.push(status); clauses.push("status=$" + args.length); }
+  if (validDate(day)) { args.push(day); clauses.push("day=$" + args.length); }
   const where = clauses.length ? "WHERE " + clauses.join(" AND ") : "";
-  const rows = await pool.query(`SELECT *,day::text AS day_text FROM appointments ${where} ORDER BY day DESC,start_time DESC LIMIT 300`, args);
+  const rows = await pool.query("SELECT *,day::text AS day_text FROM appointments " + where + " ORDER BY day DESC,start_time DESC LIMIT 500", args);
+  const appointments = rows.rows.map(row => safeAppointment({ ...row, day: row.day_text }))
+    .filter(appointment => !term || [appointment.name, appointment.phone, appointment.reference]
+      .some(value => String(value || "").toLocaleLowerCase("en-IN").includes(term.toLocaleLowerCase("en-IN"))));
   const stats = await pool.query("SELECT status,count(*)::int AS count FROM appointments GROUP BY status");
-  res.json({ appointments: rows.rows.map(row => safeAppointment({ ...row, day: row.day_text })), stats: stats.rows });
+  res.json({ appointments: appointments.slice(0, 300), stats: stats.rows });
 }));
 app.get("/api/admin/appointments/:ref", requireAdmin, asyncHandler(async (req, res) => {
   const row = await getAppointment(req.params.ref);
@@ -596,6 +594,10 @@ app.post("/api/admin/appointments/:ref/reschedule", requireAdmin, requireCsrf, a
   if (!slot) return res.status(409).json({ error: "That time is unavailable." });
   await withTransaction(async client => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [day]);
+    const holiday = await client.query("SELECT 1 FROM holidays WHERE day=$1", [day]);
+    if (holiday.rowCount) throw Object.assign(new Error("The clinic is closed on that date."), { status: 409 });
+    const blocked = await client.query("SELECT 1 FROM blocked_slots WHERE day=$1 AND start_time<$2 AND end_time>$3 LIMIT 1", [day, slot.end, slot.start]);
+    if (blocked.rowCount) throw Object.assign(new Error("That time has been blocked by the clinic."), { status: 409 });
     const conflict = await client.query("SELECT 1 FROM appointments WHERE reference<>$1 AND day=$2 AND status IN ('REQUEST_RECEIVED','CONFIRMED') AND start_time<$3 AND end_time>$4 LIMIT 1", [row.reference, day, slot.end, slot.start]);
     if (conflict.rowCount) throw Object.assign(new Error("That time was just booked."), { code: "SLOT_CONFLICT" });
     await client.query("UPDATE appointments SET day=$1,start_time=$2,end_time=$3,updated_at=now() WHERE reference=$4", [day, slot.start, slot.end, row.reference]);
@@ -670,9 +672,12 @@ app.post("/api/admin/holidays", requireAdmin, requireCsrf, asyncHandler(async (r
   const day = String(req.body?.day || "");
   const label = String(req.body?.label || "").trim().slice(0, 80);
   if (!validDate(day)) return res.status(400).json({ error: "Choose a valid date." });
-  const active = await pool.query("SELECT 1 FROM appointments WHERE day=$1 AND status IN ('REQUEST_RECEIVED','CONFIRMED') LIMIT 1", [day]);
-  if (active.rowCount) return res.status(409).json({ error: "Resolve or reschedule active appointments on this date before adding a holiday." });
-  await pool.query("INSERT INTO holidays(day,label) VALUES($1,$2) ON CONFLICT(day) DO UPDATE SET label=excluded.label", [day, label]);
+  await withTransaction(async client => {
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [day]);
+    const active = await client.query("SELECT 1 FROM appointments WHERE day=$1 AND status IN ('REQUEST_RECEIVED','CONFIRMED') LIMIT 1", [day]);
+    if (active.rowCount) throw Object.assign(new Error("Resolve or reschedule active appointments on this date before adding a holiday."), { status: 409 });
+    await client.query("INSERT INTO holidays(day,label) VALUES($1,$2) ON CONFLICT(day) DO UPDATE SET label=excluded.label", [day, label]);
+  });
   const holidays = await pool.query("SELECT day::text AS day,label FROM holidays ORDER BY day");
   res.json({ holidays: holidays.rows });
 }));
