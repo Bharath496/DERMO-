@@ -377,7 +377,7 @@ function renderSuccess(data) {
   const root = $("#booking-success");
   const confirmed = a.status === "CONFIRMED";
   const statusLabel = confirmed ? "Confirmed appointment" : "Request received — awaiting clinic review";
-  const location = config.address || "Coimbatore, Tamil Nadu";
+  const location = config.address || "Street address pending verification · Coimbatore, Tamil Nadu";
   const email = a.email || "Not provided";
   $$(".wizard-page").forEach((x) => (x.hidden = true));
   $(".wizard-top").hidden = true;
