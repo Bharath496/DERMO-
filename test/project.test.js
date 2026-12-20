@@ -29,7 +29,7 @@ test("booking checks clinic readiness and reserves slots transactionally", () =>
   assert.match(server, /pg_advisory_xact_lock/);
   assert.match(server, /FROM blocked_slots WHERE day=\$1/);
   assert.match(server, /appointments_active_slot_idx/);
-  assert.match(server, /app.get\\("\\/api\\/maintenance\\/retention"/);
+  assert.ok(server.includes('app.get("/api/maintenance/retention"'));
 });
 
 test("patient website exposes accessible booking, lookup, and emergency guidance", () => {
@@ -38,8 +38,9 @@ test("patient website exposes accessible booking, lookup, and emergency guidance
     assert.ok(html.includes('id="' + id + '"'), "missing " + id);
   }
   assert.match(html, /Skip to main content/);
-  assert.ok(read("public/app.js").includes('$(".wizard-page").forEach'));
-  assert.doesNotMatch(read("public/app.js"), /(?<!\\$)\\$\\("\\.wizard-page"\\)\\.forEach/);
+  const app = read("public/app.js");
+  assert.ok(app.includes('$(".wizard-page").forEach'));
+  assert.equal(app.split("\n").some((line) => line.trimStart().startsWith('$(".wizard-page")')), false);
   assert.match(html, /medical emergency/i);
   assert.match(read("public/manage.html"), /id="lookup-form"/);
   assert.match(read("public/admin.html"), /id="login-form"/);
