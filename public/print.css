@@ -5,7 +5,7 @@
  body *{visibility:hidden!important}
  .print-sheet,.print-sheet *{visibility:visible!important}
  .print-sheet{display:block!important;position:fixed;inset:0;width:100%;min-height:100%;padding:9mm 10mm;background:#fff;color:#193c38;font:10pt/1.55 Arial,sans-serif;border:1px solid #dce5dc}
- .print-sheet:before{content:"RAMKUMAR DERMO CLINIC";display:block;padding:0 0 3mm;border-bottom:3px solid #176e65;color:#173f3b;font:700 21pt Georgia,serif;letter-spacing:.04em}
+ 
  .print-sheet h2{margin:0;padding:0;color:#a17a4e;font:700 8pt Arial,sans-serif;letter-spacing:.2em}
  .print-sheet>p:first-of-type{margin:3mm 0 10mm;color:#64776c;font-size:8pt;letter-spacing:.17em}
  .print-sheet h3{margin:0 0 7mm;padding:5mm 6mm;background:#edf3ec;color:#176e65;border-left:4px solid #176e65;font:700 11pt Arial,sans-serif;letter-spacing:.06em}
