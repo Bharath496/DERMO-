@@ -305,67 +305,55 @@ function formatDate(value) {
 }
 function pdfBuffer(appointment, clinic) {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({
-      size: "A4", margin: 46,
-      info: { Title: `Appointment ${appointment.reference}`, Author: clinic.name }
-    });
+    const doc = new PDFDocument({ size: "A4", margin: 46, info: { Title: \`Appointment \${appointment.reference}\`, Author: clinic.name, Subject: "Patient appointment record" } });
     const phoneDigits = String(clinic.phone || "").replace(/\D/g, "");
-    const phoneDisplay = phoneDigits.length === 10 ? `+91 ${phoneDigits}` : phoneDigits ? `+${phoneDigits}` : "Not configured";
+    const phoneDisplay = phoneDigits.length === 10 ? \`+91 \${phoneDigits}\` : phoneDigits ? \`+\${phoneDigits}\` : "Not configured";
     const chunks = [];
     doc.on("data", chunk => chunks.push(chunk));
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
-
     const status = appointment.status === "CONFIRMED"
-      ? { label: "CONFIRMED APPOINTMENT", ink: "#17634f", fill: "#e5f4ed", note: "Your selected appointment time is reserved. Contact the clinic if you need to make a change." }
+      ? { label: "APPOINTMENT CONFIRMED", ink: "#176e65", fill: "#eaf2e9", note: "Your selected appointment time is reserved. Contact the clinic if you need to make a change." }
       : appointment.status === "CANCELLED"
-        ? { label: "CANCELLED", ink: "#8a4545", fill: "#f8eaea", note: "This appointment has been cancelled. Contact the clinic if you need assistance." }
+        ? { label: "APPOINTMENT CANCELLED", ink: "#8a4545", fill: "#f8eaea", note: "This appointment has been cancelled. Contact the clinic if you need assistance." }
         : appointment.status === "REJECTED"
           ? { label: "NOT APPROVED", ink: "#8a4545", fill: "#f8eaea", note: "This appointment was not approved. Contact the clinic for assistance." }
-          : { label: "REQUEST RECEIVED", ink: "#8b6425", fill: "#fbf2df", note: "This request is awaiting clinic review. Contact the clinic if you need help." };
-
-    doc.rect(0, 0, 595, 180).fill("#103d4a");
-    doc.circle(536, 66, 78).fill("#155666");
-    doc.circle(536, 66, 54).lineWidth(1).strokeColor("#73b7aa").stroke();
-    doc.roundedRect(46, 34, 48, 48, 12).fill("#dff3e9");
-    doc.fillColor("#155a54").font("Helvetica-Bold").fontSize(16).text("R+", 57, 49);
-    doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(18).text(clinic.name.toUpperCase(), 110, 36, { width: 390 });
-    doc.fillColor("#c4e5dd").font("Helvetica").fontSize(9).text("DERMATOLOGY · APPOINTMENT RECORD", 110, 63);
-    doc.fillColor("#f4fbf8").font("Helvetica").fontSize(9).text(clinic.address || "Coimbatore", 46, 108, { width: 470, lineGap: 2 });
-    doc.fillColor("#d8eee8").font("Helvetica").fontSize(9).text(`Clinic contact  ${phoneDisplay}`, 46, 145);
-
-    doc.fillColor("#153d4a").font("Helvetica-Bold").fontSize(20).text("Appointment details", 46, 207);
-    doc.fillColor("#71858b").font("Helvetica").fontSize(9).text("Keep this document for your records. Your appointment status is shown below.", 46, 234);
-    doc.roundedRect(46, 258, 503, 36, 8).fill(status.fill);
-    doc.fillColor(status.ink).font("Helvetica-Bold").fontSize(10).text(status.label, 60, 270, { width: 475 });
-    doc.fillColor("#68808a").font("Helvetica-Bold").fontSize(8).text("BOOKING REFERENCE", 46, 320);
-    doc.roundedRect(46, 338, 503, 48, 8).fill("#eef5f4");
-    doc.fillColor("#173f4b").font("Helvetica-Bold").fontSize(14).text(appointment.reference, 62, 354);
-
+          : { label: "REQUEST RECEIVED", ink: "#946d36", fill: "#f6f0e3", note: "This request is awaiting clinic review. Contact the clinic if you need help." };
+    const ink = "#173f3b", muted = "#66776f", line = "#dfe6dc", gold = "#a17a4e";
+    doc.rect(0, 0, 595, 170).fill("#123e3b");
+    doc.circle(536, 55, 83).fill("#1b514a");
+    doc.circle(536, 55, 58).lineWidth(1).strokeColor("#8eae91").stroke();
+    doc.circle(70, 59, 24).fill("#f2f1e7");
+    doc.fillColor("#176e65").font("Helvetica-Bold").fontSize(15).text("R+", 58, 51);
+    doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(17).text(String(clinic.name || "RAMKUMAR DERMO CLINIC").toUpperCase(), 110, 39, { width: 385 });
+    doc.fillColor("#c8d9ca").font("Helvetica").fontSize(8).text("DERMATOLOGY  /  PATIENT SERVICES", 110, 64);
+    doc.fillColor("#f3f5ed").font("Helvetica").fontSize(8).text(clinic.address || "Coimbatore", 46, 112, { width: 475, lineGap: 2 });
+    doc.fillColor("#d6e4d7").font("Helvetica").fontSize(8).text(\`CLINIC CONTACT   \${phoneDisplay}\`, 46, 145);
+    doc.fillColor(gold).font("Helvetica-Bold").fontSize(8).text("PATIENT DOCUMENT  /  APPOINTMENT RECORD", 46, 198, { characterSpacing: 1.2 });
+    doc.fillColor(ink).font("Times-Roman").fontSize(25).text("Your appointment", 46, 218);
+    doc.fillColor(muted).font("Helvetica").fontSize(9).text("Keep this document for your records and bring it when you visit.", 46, 252);
+    doc.roundedRect(46, 281, 503, 43, 4).fill(status.fill);
+    doc.fillColor(status.ink).font("Helvetica-Bold").fontSize(10).text(status.label, 61, 297, { width: 470 });
+    doc.fillColor(muted).font("Helvetica-Bold").fontSize(7).text("BOOKING REFERENCE", 46, 350, { characterSpacing: 1 });
+    doc.roundedRect(46, 365, 503, 46, 4).fill("#f1f3ec");
+    doc.fillColor(ink).font("Helvetica-Bold").fontSize(14).text(appointment.reference, 61, 380);
     const drawField = (x, y, label, value, width = 220) => {
-      doc.fillColor("#789098").font("Helvetica-Bold").fontSize(8).text(label.toUpperCase(), x, y);
-      doc.fillColor("#193f4c").font("Helvetica").fontSize(11).text(String(value || "—"), x, y + 16, { width, lineGap: 2 });
+      doc.fillColor(muted).font("Helvetica-Bold").fontSize(7).text(label.toUpperCase(), x, y, { characterSpacing: 0.7 });
+      doc.fillColor(ink).font("Helvetica").fontSize(10).text(String(value || "—"), x, y + 15, { width, lineGap: 2 });
     };
-    drawField(46, 411, "Patient", appointment.name, 225);
-    drawField(305, 411, "Mobile", appointment.phone, 230);
-    drawField(46, 466, "Consultation", appointment.service, 490);
-    doc.roundedRect(46, 520, 503, 82, 8).fill("#eaf5f1");
-    drawField(63, 539, "Appointment date", formatDate(appointment.day), 225);
-    drawField(318, 539, "Appointment time (IST)", `${formatTime(appointment.start)} – ${formatTime(appointment.end)}`, 210);
-    doc.moveTo(297, 536).lineTo(297, 586).strokeColor("#c8e0d8").stroke();
-
-    doc.fillColor("#173f4b").font("Helvetica-Bold").fontSize(10).text("Before you arrive", 46, 628);
-    doc.fillColor("#617982").font("Helvetica").fontSize(9).text(
-      "Please bring this appointment record and any relevant prescriptions or reports you choose to share with the clinician.",
-      46, 647, { width: 495, lineGap: 3 }
-    );
-    doc.roundedRect(46, 699, 503, 45, 8).fill("#f1f6f5");
-    doc.fillColor(status.ink).font("Helvetica-Bold").fontSize(9).text(status.label, 60, 708, { width: 470 });
-    doc.fillColor("#5f7780").font("Helvetica").fontSize(8).text(status.note, 60, 723, { width: 470 });
-    doc.fillColor("#8a9ba0").font("Helvetica").fontSize(7).text(
-      "Generated digitally by Ramkumar Dermo Clinic. This document is not a medical certificate or prescription.",
-      46, 774, { width: 503, align: "center" }
-    );
+    drawField(46, 442, "Patient name", appointment.name, 225);
+    drawField(305, 442, "Mobile number", appointment.phone, 230);
+    drawField(46, 500, "Consultation concern", appointment.service, 490);
+    doc.roundedRect(46, 558, 503, 93, 4).fill("#edf2e9");
+    doc.fillColor(gold).font("Helvetica-Bold").fontSize(7).text("YOUR VISIT", 63, 575, { characterSpacing: 1 });
+    doc.fillColor(ink).font("Times-Roman").fontSize(17).text(formatDate(appointment.day), 63, 594, { width: 440 });
+    doc.fillColor(muted).font("Helvetica").fontSize(9).text(\`\${formatTime(appointment.start)} – \${formatTime(appointment.end)}  /  INDIA STANDARD TIME\`, 63, 622, { width: 440 });
+    doc.moveTo(46, 675).lineTo(549, 675).strokeColor(line).lineWidth(1).stroke();
+    doc.fillColor(ink).font("Helvetica-Bold").fontSize(9).text("BEFORE YOU ARRIVE", 46, 696);
+    doc.fillColor(muted).font("Helvetica").fontSize(8.5).text("Please arrive 10 minutes before your appointment. Bring this record and any relevant prescriptions or reports you choose to share with the clinician.", 46, 714, { width: 495, lineGap: 3 });
+    doc.roundedRect(46, 765, 503, 34, 4).fill("#f5f3eb");
+    doc.fillColor(status.ink).font("Helvetica-Bold").fontSize(8).text(status.label, 58, 775, { width: 475 });
+    doc.fillColor("#718078").font("Helvetica").fontSize(6.5).text("Digitally generated by Ramkumar Dermo Clinic. This is an appointment record, not a medical certificate or prescription.", 46, 815, { width: 503, align: "center" });
     doc.end();
   });
 }
