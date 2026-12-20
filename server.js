@@ -380,6 +380,7 @@ app.use("/api", (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   next();
 });
+app.use((req, res, next) => ready.then(() => next()).catch(next));
 app.use(session({
   name: "rdc.sid",
   secret: SESSION_SECRET,
@@ -454,6 +455,11 @@ app.post("/api/appointments", requireCsrf, asyncHandler(async (req, res) => {
         [day, slot.end, slot.start]
       );
       if (conflict.rowCount) throw Object.assign(new Error("That time was just booked."), { code: "SLOT_CONFLICT" });
+      const blocked = await client.query(
+        "SELECT 1 FROM blocked_slots WHERE day=$1 AND start_time < $2 AND end_time > $3 LIMIT 1",
+        [day, slot.end, slot.start]
+      );
+      if (blocked.rowCount) throw Object.assign(new Error("That time has just been blocked by the clinic."), { code: "SLOT_CONFLICT" });
       const duplicate = await client.query(
         "SELECT 1 FROM appointments WHERE phone_index=$1 AND day=$2 AND service_index=$3 AND status IN ('REQUEST_RECEIVED','CONFIRMED') LIMIT 1",
         [phoneIndex, day, serviceIndex]
