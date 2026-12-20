@@ -41,10 +41,13 @@ const defaults = {
   doctor_name: "Clinic clinician",
   doctor_experience_years: "0",
   doctor_qualifications: "Qualifications and registration details pending verification.",
+  doctor_verified: "false",
+  privacy_notice_approved: "false",
+  retention_policy_approved: "false",
   slot_duration_minutes: "60",
   clinic_address: "725B, First Floor, SR Complex, above South Indian Bank, Avinashi Road, Coimbatore - 641018",
-  location_status: "verified",
-  location_note: "Clinic premises and map pin supplied by an authorised clinic representative.",
+  location_status: "pending",
+  location_note: "Premises and map pin must be confirmed by an authorised clinic representative.",
   location_latitude: "11.008962631225586",
   location_longitude: "76.97992706298828",
   privacy_notice: "",
@@ -154,9 +157,9 @@ async function publicConfig() {
   const retentionDays = Number(values.record_retention_days) || 0;
   const readiness = [];
   if (!String(values.clinic_address || "").trim() || values.location_status !== "verified") readiness.push("Confirm the clinic address and map pin.");
-  if (/pending verification/i.test(values.doctor_qualifications || "")) readiness.push("Add the doctor's verified qualifications and registration details.");
-  if (String(values.privacy_notice || "").trim().length < 100) readiness.push("Add an approved patient privacy notice.");
-  if (retentionDays < 30 || retentionDays > 3650) readiness.push("Set the clinic-approved patient-record retention period (30–3,650 days).");
+  if (values.doctor_verified !== "true" || /pending verification/i.test(values.doctor_qualifications || "")) readiness.push("Verify the doctor's qualifications and registration details.");
+  if (values.privacy_notice_approved !== "true" || String(values.privacy_notice || "").trim().length < 100) readiness.push("Add and explicitly approve the patient privacy notice.");
+  if (values.retention_policy_approved !== "true" || retentionDays < 30 || retentionDays > 3650) readiness.push("Set and explicitly approve the clinic patient-record retention period (30–3,650 days).");
   return {
     name: "Ramkumar Dermo Clinic",
     specialty: "Dermatology and skin care",
@@ -469,6 +472,7 @@ app.post("/api/appointments", requireCsrf, asyncHandler(async (req, res) => {
   if (!slot) return res.status(409).json({ error: "That time is no longer available. Choose another slot." });
   const reference = newReference();
   const accessCode = crypto.randomBytes(16).toString("base64url");
+  const privacyNoticeHash = crypto.createHash("sha256").update(config.privacyNotice, "utf8").digest("hex");
   const phoneIndex = searchIndex(phone);
   const serviceIndex = searchIndex(service);
   try {
@@ -492,11 +496,11 @@ app.post("/api/appointments", requireCsrf, asyncHandler(async (req, res) => {
       );
       if (duplicate.rowCount) throw Object.assign(new Error("An active booking for this consultation already exists on that day."), { code: "DUPLICATE_REQUEST" });
       await client.query(
-        `INSERT INTO appointments(reference,access_hash,patient_name,patient_name_index,phone,phone_index,email,age,service,service_index,day,start_time,end_time,reason,status)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'CONFIRMED')`,
-        [reference, hashAccess(accessCode), encryptField(name), searchIndex(name), encryptField(phone), phoneIndex, encryptField(email), encryptField(age), encryptField(service), serviceIndex, day, slot.start, slot.end, encryptField(reason)]
+        `INSERT INTO appointments(reference,access_hash,patient_name,patient_name_index,phone,phone_index,email,age,service,service_index,day,start_time,end_time,reason,privacy_notice_hash,privacy_consent_at,status)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,now(),'CONFIRMED')`,
+        [reference, hashAccess(accessCode), encryptField(name), searchIndex(name), encryptField(phone), phoneIndex, encryptField(email), encryptField(age), encryptField(service), serviceIndex, day, slot.start, slot.end, encryptField(reason), privacyNoticeHash]
       );
-      await audit(client, reference, "patient", "CONFIRMED", "Patient booked an available appointment time online.");
+      await audit(client, reference, "patient", "CONFIRMED", `Patient booked online; approved privacy notice SHA-256: ${privacyNoticeHash}.`);
     });
   } catch (error) {
     if (["SLOT_CONFLICT", "DUPLICATE_REQUEST", "HOLIDAY"].includes(error.code)) return res.status(409).json({ error: error.message });
@@ -664,27 +668,33 @@ app.put("/api/admin/settings", requireAdmin, requireCsrf, asyncHandler(async (re
     if (!plan || appointment.start_time < plan.open || appointment.end_time > plan.close) return res.status(409).json({ error: `Existing active appointment on ${appointment.day} falls outside those hours. Reschedule or resolve it first.` });
   }
   const address = String(body.address || "").trim().slice(0, 240);
+  const locationVerified = body.locationVerified === true;
   const locationNote = String(body.locationNote || "").trim().slice(0, 240);
   const latitude = String(body.latitude ?? await setting("location_latitude")).trim();
   const longitude = String(body.longitude ?? await setting("location_longitude")).trim();
   if ((latitude && !Number.isFinite(Number(latitude))) || (longitude && !Number.isFinite(Number(longitude))) || Boolean(latitude) !== Boolean(longitude) || (latitude && (Math.abs(Number(latitude)) > 90 || Math.abs(Number(longitude)) > 180))) return res.status(400).json({ error: "Enter a valid latitude and longitude together, or leave both blank." });
   const privacyNotice = String(body.privacyNotice || "").trim();
   const retentionDays = Number(body.retentionDays);
+  const privacyNoticeApproved = body.privacyNoticeApproved === true && privacyNotice.length >= 100;
+  const retentionPolicyApproved = body.retentionPolicyApproved === true && retentionDays >= 30 && retentionDays <= 3650;
   if (privacyNotice.length > 5000) return res.status(400).json({ error: "Privacy notice must be 5,000 characters or fewer." });
   if (!Number.isInteger(retentionDays) || (retentionDays !== 0 && (retentionDays < 30 || retentionDays > 3650))) return res.status(400).json({ error: "Retention must be disabled (0) or set to 30–3,650 days." });
   const doctor = String(body.doctorName || await setting("doctor_name")).trim();
   const experience = Number(body.experienceYears ?? await setting("doctor_experience_years"));
   const qualifications = String(body.qualifications || await setting("doctor_qualifications")).trim();
+  const doctorVerified = body.doctorVerified === true && !/pending verification/i.test(qualifications);
   if (doctor.length < 3 || doctor.length > 100 || !Number.isInteger(experience) || experience < 0 || experience > 70 || qualifications.length < 5 || qualifications.length > 300) return res.status(400).json({ error: "Check the doctor profile fields. Add credentials only after verifying them." });
   const services = Array.isArray(body.services) ? [...new Set(body.services.map(x => String(x).trim()).filter(Boolean))] : await serviceList();
   if (!services.length || services.length > 30 || services.some(x => x.length < 2 || x.length > 80)) return res.status(400).json({ error: "Add 1 to 30 consultation reasons, each 2 to 80 characters long." });
   const entries = {
     clinic_phone: phone, whatsapp_phone: whatsapp, slot_duration_minutes: String(duration),
     schedule_json: JSON.stringify(schedule), clinic_address: address, location_note: locationNote,
-    location_status: address ? "verified" : "pending", location_latitude: latitude,
+    location_status: address && locationVerified ? "verified" : "pending", location_latitude: latitude,
     location_longitude: longitude, privacy_notice: privacyNotice,
     record_retention_days: String(retentionDays), doctor_name: doctor,
     doctor_experience_years: String(experience), doctor_qualifications: qualifications,
+    doctor_verified: String(doctorVerified), privacy_notice_approved: String(privacyNoticeApproved),
+    retention_policy_approved: String(retentionPolicyApproved),
     services_json: JSON.stringify(services)
   };
   await withTransaction(async client => {
