@@ -309,7 +309,7 @@ function dateAfterDays(day, count) {
 }
 function setupMap() {
   const verified = config.locationStatus === "verified" && config.address;
-  const area = "725B, First Floor, SR Complex, above South Indian Bank, Avinashi Road, Coimbatore - 641018";
+  const area = "Coimbatore, Tamil Nadu";
   const coords = verified && config.latitude && config.longitude ? `${config.latitude},${config.longitude}` : "";
   const query = verified ? (coords || config.address) : "Coimbatore, Tamil Nadu";
   $("#location-label").textContent = verified
