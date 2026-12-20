@@ -49,6 +49,16 @@ test("booking readiness requires explicit clinic verification and approvals", ()
   assert.match(server, /body\.retentionPolicyApproved === true/);
 });
 
+test("public config hides clinician and clinic details until approved", () => {
+  const server = read("server.js");
+  assert.match(server, /doctor: doctorVerified \?/);
+  assert.match(server, /qualifications: doctorVerified \?/);
+  assert.match(server, /address: locationVerified \?/);
+  assert.match(server, /latitude: locationVerified \?/);
+  assert.match(server, /privacyNotice: privacyApproved \?/);
+  assert.match(server, /retentionDays: retentionApproved \?/);
+});
+
 test("each booking stores the exact privacy notice digest and consent timestamp", () => {
   const server = read("server.js");
   const sql = read("db/schema.sql");
