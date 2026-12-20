@@ -55,6 +55,8 @@ test("booking readiness requires explicit clinic verification and approvals", ()
 test("public config hides clinician and clinic details until approved", () => {
   const server = read("server.js");
   assert.match(server, /doctor: doctorVerified \?/);
+  assert.match(server, /doctorRole: doctorVerified \?/);
+  assert.match(read("public/app.js"), /config\.doctorRole/);
   assert.match(server, /qualifications: doctorVerified \?/);
   assert.match(server, /address: locationVerified \?/);
   assert.match(server, /latitude: locationVerified \?/);
