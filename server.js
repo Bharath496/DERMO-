@@ -168,6 +168,7 @@ async function publicConfig() {
     name: "Ramkumar Dermo Clinic",
     specialty: "Dermatology and skin care",
     doctor: doctorVerified ? (values.doctor_name || defaults.doctor_name) : "Clinic clinician",
+    doctorRole: doctorVerified ? "Clinic clinician" : "Clinician profile pending verification",
     experience: !doctorVerified
       ? "Experience details pending verification"
       : Number(values.doctor_experience_years) > 0
