@@ -305,9 +305,9 @@ function formatDate(value) {
 }
 function pdfBuffer(appointment, clinic) {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: "A4", margin: 46, info: { Title: \`Appointment \${appointment.reference}\`, Author: clinic.name, Subject: "Patient appointment record" } });
+    const doc = new PDFDocument({ size: "A4", margin: 46, info: { Title: `Appointment ${appointment.reference}`, Author: clinic.name, Subject: "Patient appointment record" } });
     const phoneDigits = String(clinic.phone || "").replace(/\D/g, "");
-    const phoneDisplay = phoneDigits.length === 10 ? \`+91 \${phoneDigits}\` : phoneDigits ? \`+\${phoneDigits}\` : "Not configured";
+    const phoneDisplay = phoneDigits.length === 10 ? `+91 ${phoneDigits}` : phoneDigits ? `+${phoneDigits}` : "Not configured";
     const chunks = [];
     doc.on("data", chunk => chunks.push(chunk));
     doc.on("end", () => resolve(Buffer.concat(chunks)));
@@ -328,7 +328,7 @@ function pdfBuffer(appointment, clinic) {
     doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(17).text(String(clinic.name || "RAMKUMAR DERMO CLINIC").toUpperCase(), 110, 39, { width: 385 });
     doc.fillColor("#c8d9ca").font("Helvetica").fontSize(8).text("DERMATOLOGY  /  PATIENT SERVICES", 110, 64);
     doc.fillColor("#f3f5ed").font("Helvetica").fontSize(8).text(clinic.address || "Coimbatore", 46, 112, { width: 475, lineGap: 2 });
-    doc.fillColor("#d6e4d7").font("Helvetica").fontSize(8).text(\`CLINIC CONTACT   \${phoneDisplay}\`, 46, 145);
+    doc.fillColor("#d6e4d7").font("Helvetica").fontSize(8).text(`CLINIC CONTACT   ${phoneDisplay}`, 46, 145);
     doc.fillColor(gold).font("Helvetica-Bold").fontSize(8).text("PATIENT DOCUMENT  /  APPOINTMENT RECORD", 46, 198, { characterSpacing: 1.2 });
     doc.fillColor(ink).font("Times-Roman").fontSize(25).text("Your appointment", 46, 218);
     doc.fillColor(muted).font("Helvetica").fontSize(9).text("Keep this document for your records and bring it when you visit.", 46, 252);
@@ -347,7 +347,7 @@ function pdfBuffer(appointment, clinic) {
     doc.roundedRect(46, 558, 503, 93, 4).fill("#edf2e9");
     doc.fillColor(gold).font("Helvetica-Bold").fontSize(7).text("YOUR VISIT", 63, 575, { characterSpacing: 1 });
     doc.fillColor(ink).font("Times-Roman").fontSize(17).text(formatDate(appointment.day), 63, 594, { width: 440 });
-    doc.fillColor(muted).font("Helvetica").fontSize(9).text(\`\${formatTime(appointment.start)} – \${formatTime(appointment.end)}  /  INDIA STANDARD TIME\`, 63, 622, { width: 440 });
+    doc.fillColor(muted).font("Helvetica").fontSize(9).text(`${formatTime(appointment.start)} – ${formatTime(appointment.end)}  /  INDIA STANDARD TIME`, 63, 622, { width: 440 });
     doc.moveTo(46, 675).lineTo(549, 675).strokeColor(line).lineWidth(1).stroke();
     doc.fillColor(ink).font("Helvetica-Bold").fontSize(9).text("BEFORE YOU ARRIVE", 46, 696);
     doc.fillColor(muted).font("Helvetica").fontSize(8.5).text("Please arrive 10 minutes before your appointment. Bring this record and any relevant prescriptions or reports you choose to share with the clinician.", 46, 714, { width: 495, lineGap: 3 });
