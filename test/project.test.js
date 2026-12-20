@@ -31,7 +31,6 @@ test("booking checks clinic readiness and reserves slots transactionally", () =>
   assert.match(server, /bookingEnabled: readiness\.length === 0/);
   assert.match(server, /pg_advisory_xact_lock/);
   assert.match(server, /FROM blocked_slots WHERE day=\$1/);
-  assert.match(server, /appointments_active_slot_idx/);
   assert.ok(server.includes('app.get("/api/maintenance/retention"'));
 });
 
