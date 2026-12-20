@@ -106,7 +106,7 @@ function showError(message, fieldId) {
   if (fieldId) {
     const target = document.getElementById(fieldId);
     if (target) {
-      const fieldError = document.createElement("p");
+      const fieldError = document.createElement("span");
       fieldError.className = "field-error";
       fieldError.id = fieldId + "-error";
       fieldError.textContent = message;
