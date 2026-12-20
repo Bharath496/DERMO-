@@ -83,6 +83,32 @@ test("unverified clinic location is not printed as a street address", () => {
   assert.doesNotMatch(html, /725B, First Floor, SR Complex/);
 });
 
+test("patient-first redesign is loaded across public, lookup and staff pages", () => {
+  const home = read("public/index.html");
+  const lookup = read("public/manage.html");
+  const admin = read("public/admin.html");
+  assert.match(home, /refresh\.css/);
+  assert.match(lookup, /refresh\.css/);
+  assert.match(admin, /refresh\.css/);
+  assert.match(admin, /admin-refresh\.css/);
+  const design = read("public/refresh.css");
+  assert.match(design, /@media\(max-width:700px\)/);
+  assert.match(design, /prefers-reduced-motion:reduce/);
+  assert.match(read("public/print.css"), /appointment-paper/);
+});
+
+test("appointment confirmation includes patient, visit, arrival and document-status details", () => {
+  const server = read("server.js");
+  assert.match(server, /function pdfBuffer\(appointment, clinic\)/);
+  assert.match(server, /Appointment confirmation/);
+  assert.match(server, /Patient details/);
+  assert.match(server, /Appointment date/);
+  assert.match(server, /Appointment time · IST/);
+  assert.match(server, /Before you arrive/);
+  assert.match(server, /not a medical certificate or prescription/i);
+  assert.match(server, /PRIVATE ACCESS CODE/);
+});
+
 test("patient website exposes accessible booking, lookup, and emergency guidance", () => {
   const html = read("public/index.html");
   for (const id of ["booking-date", "service-options", "slot-options", "patient-name", "patient-phone", "privacy-consent", "booking-success"]) {
