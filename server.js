@@ -303,7 +303,7 @@ function pdfBuffer(appointment, clinic) {
       size: "A4", margin: 46,
       info: { Title: `Appointment ${appointment.reference}`, Author: clinic.name }
     });
-    const phoneDigits = String(clinic.phone || "").replace(/\\D/g, "");
+    const phoneDigits = String(clinic.phone || "").replace(/\D/g, "");
     const phoneDisplay = phoneDigits.length === 10 ? `+91 ${phoneDigits}` : phoneDigits ? `+${phoneDigits}` : "Not configured";
     const chunks = [];
     doc.on("data", chunk => chunks.push(chunk));
