@@ -8,7 +8,7 @@
 .admin-identity{color:#5a7080;font-size:12px}
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
 .stat-card{padding:20px;border:1px solid #e1e9ee;border-radius:15px;background:#fff;box-shadow:0 8px 24px #102f4908}
-.stat-card strong{display:block;color:#123b55;font-size:28px;font-weight:700}
+.stat-card b{display:block;color:#123b55;font-size:28px;font-weight:700}
 .stat-card span{display:block;margin-top:5px;color:#6a7e8b;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 .admin-tabs{display:flex;gap:8px;margin:28px 0 14px;padding:7px;border:1px solid #e1e9ee;border-radius:13px;background:#fff;overflow-x:auto}
 .admin-tab{padding:12px 17px;border:0;border-radius:9px;background:transparent;color:#526b7b;font-size:11px;font-weight:650;white-space:nowrap}
@@ -38,7 +38,7 @@
  .admin-main{padding-top:25px}
  .admin-heading{align-items:flex-start}
  .stat-grid{grid-template-columns:repeat(2,1fr);gap:9px}
- .stat-card{padding:15px}.stat-card strong{font-size:23px}
+ .stat-card{padding:15px}.stat-card b{font-size:23px}
  .admin-pane{padding:15px;border-radius:13px}
  .filter-row{gap:8px;padding:12px}
  .appointment-card{padding:14px}
