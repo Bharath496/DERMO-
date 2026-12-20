@@ -34,6 +34,40 @@ test("booking checks clinic readiness and reserves slots transactionally", () =>
   assert.ok(server.includes('app.get("/api/maintenance/retention"'));
 });
 
+test("booking readiness requires explicit clinic verification and approvals", () => {
+  const server = read("server.js");
+  assert.match(server, /location_status: "pending"/);
+  assert.match(server, /doctor_verified: "false"/);
+  assert.match(server, /privacy_notice_approved: "false"/);
+  assert.match(server, /retention_policy_approved: "false"/);
+  assert.match(server, /values\.doctor_verified !== "true"/);
+  assert.match(server, /values\.privacy_notice_approved !== "true"/);
+  assert.match(server, /values\.retention_policy_approved !== "true"/);
+  assert.match(server, /body\.locationVerified === true/);
+  assert.match(server, /body\.doctorVerified === true/);
+  assert.match(server, /body\.privacyNoticeApproved === true/);
+  assert.match(server, /body\.retentionPolicyApproved === true/);
+});
+
+test("each booking stores the exact privacy notice digest and consent timestamp", () => {
+  const server = read("server.js");
+  const sql = read("db/schema.sql");
+  assert.match(sql, /privacy_notice_hash char\(64\) NOT NULL/);
+  assert.match(sql, /privacy_consent_at timestamptz/);
+  assert.match(server, /createHash\("sha256"\)\.update\(config\.privacyNotice/);
+  assert.match(server, /privacy_notice_hash,privacy_consent_at,status/);
+  assert.match(server, /privacyNoticeHash\]$/m);
+  assert.match(server, /approved privacy notice SHA-256/);
+});
+
+test("unverified clinic location is not printed as a street address", () => {
+  const app = read("public/app.js");
+  const html = read("public/index.html");
+  assert.match(app, /const area = "Coimbatore, Tamil Nadu"/);
+  assert.doesNotMatch(html, /11\.008962631225586/);
+  assert.doesNotMatch(html, /725B, First Floor, SR Complex/);
+});
+
 test("patient website exposes accessible booking, lookup, and emergency guidance", () => {
   const html = read("public/index.html");
   for (const id of ["booking-date", "service-options", "slot-options", "patient-name", "patient-phone", "privacy-consent", "booking-success"]) {
