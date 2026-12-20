@@ -67,6 +67,8 @@ The staff dashboard displays the outstanding setup items. Do not enter invented 
 - The server rechecks blocked slots and clinic holidays inside the transaction.
 - Patient lookup requires both a reference and a private access code.
 - CSRF protection, secure HTTP-only session cookies, rate limits, security headers, and no-store API responses are enabled.
+- The patient journey includes persistent field labels, keyboard focus handling, step announcements, field-linked error summaries, visible focus indicators, and reduced-motion support. This is design work toward WCAG 2.2 AA, not a formal accessibility certification.
+- The clinic must approve the privacy notice, consent wording, retention schedule, and patient-data handling before accepting real patient information. India's DPDP Act and 2025 Rules are relevant to this processing.
 - A daily Vercel Cron endpoint runs the configured retention cleanup. A retention value of `0` disables deletion.
 - Vercel and Neon free tiers do not provide a contractual 100% uptime guarantee. Service availability is subject to provider limits and incidents. For a production clinic, configure monitoring and a tested backup/restore process before storing real patient information.
 

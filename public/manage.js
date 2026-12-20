@@ -31,6 +31,7 @@ async function request(url, options = {}) {
 function showError(message) {
   $("#lookup-error").textContent = message;
   $("#lookup-error").hidden = false;
+  $("#lookup-error").focus();
 }
 async function init() {
   try {
