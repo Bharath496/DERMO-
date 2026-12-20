@@ -8,7 +8,6 @@ const express = require("express");
 const session = require("express-session");
 const PgSession = require("connect-pg-simple")(session);
 const { Pool } = require("pg");
-const rateLimit = require("express-rate-limit").rateLimit;
 const helmet = require("helmet");
 const PDFDocument = require("pdfkit");
 
@@ -197,6 +196,23 @@ async function generateSlots(day, duration, schedule) {
 }
 function asyncHandler(fn) {
   return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+}
+function dbRateLimit(scope, limit, windowMs) {
+  return asyncHandler(async (req, res, next) => {
+    const bucket = Math.floor(Date.now() / windowMs) * windowMs;
+    const identity = crypto.createHmac("sha256", INDEX_KEY)
+      .update(scope + ":" + String(req.ip || "unknown") + ":" + bucket)
+      .digest("hex");
+    const result = await pool.query(
+      "INSERT INTO api_rate_limits(key_hash,bucket_start,hits) VALUES($1,to_timestamp($2 / 1000.0),1) ON CONFLICT(key_hash,bucket_start) DO UPDATE SET hits=api_rate_limits.hits+1 RETURNING hits",
+      [identity, bucket]
+    );
+    if (result.rows[0].hits > limit) {
+      res.setHeader("Retry-After", String(Math.ceil((bucket + windowMs - Date.now()) / 1000)));
+      return res.status(429).json({ error: "Too many requests. Wait a little and try again." });
+    }
+    next();
+  });
 }
 function csrfToken(req) {
   if (!req.session.csrf) req.session.csrf = crypto.randomBytes(32).toString("base64url");
@@ -394,11 +410,9 @@ app.use(session({
     path: "/"
   }
 }));
-const publicLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false });
-const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-8", legacyHeaders: false, message: { error: "Too many attempts. Wait 15 minutes and try again." } });
-app.use("/api/appointments", publicLimiter);
-app.use("/api/patient", publicLimiter);
-app.use("/api/admin/login", loginLimiter);
+app.use("/api/appointments", dbRateLimit("appointments", 12, 15 * 60 * 1000));
+app.use("/api/patient", dbRateLimit("patient", 20, 15 * 60 * 1000));
+app.use("/api/admin/login", dbRateLimit("admin-login", 8, 15 * 60 * 1000));
 
 app.get("/api/health", asyncHandler(async (req, res) => {
   await ready;
