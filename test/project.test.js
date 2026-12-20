@@ -106,7 +106,7 @@ test("appointment confirmation includes patient, visit, arrival and document-sta
   assert.match(server, /Appointment time · IST/);
   assert.match(server, /Before you arrive/);
   assert.match(server, /not a medical certificate or prescription/i);
-  assert.match(server, /PRIVATE ACCESS CODE/);
+  assert.match(read("public/app.js"), /PRIVATE ACCESS CODE/);
 });
 
 test("patient website exposes accessible booking, lookup, and emergency guidance", () => {
