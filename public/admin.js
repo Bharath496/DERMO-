@@ -330,7 +330,11 @@ async function loadSettings() {
     $("#setting-experience").value = settings.doctor_experience_years;
     $("#setting-qualifications").value = settings.doctor_qualifications;
     $("#setting-privacy-notice").value = settings.privacy_notice || "";
+    $("#setting-privacy-approved").checked = settings.privacy_notice_approved === "true";
     $("#setting-retention-days").value = settings.record_retention_days || "0";
+    $("#setting-retention-approved").checked = settings.retention_policy_approved === "true";
+    $("#setting-location-verified").checked = settings.location_status === "verified";
+    $("#setting-doctor-verified").checked = settings.doctor_verified === "true";
     $("#setting-address").value = settings.clinic_address || "";
     $("#setting-location-note").value = settings.location_note || "";
     $("#setting-latitude").value = settings.location_latitude || "";
@@ -374,6 +378,10 @@ async function saveSettings(e) {
         qualifications: $("#setting-qualifications").value,
         privacyNotice: $("#setting-privacy-notice").value,
         retentionDays: Number($("#setting-retention-days").value),
+        privacyNoticeApproved: $("#setting-privacy-approved").checked,
+        retentionPolicyApproved: $("#setting-retention-approved").checked,
+        locationVerified: $("#setting-location-verified").checked,
+        doctorVerified: $("#setting-doctor-verified").checked,
       }),
     });
     message("Clinic settings saved. Public availability has been updated.");
@@ -386,7 +394,7 @@ function setupDoctorEditor() {
   const card = document.createElement("section");
   card.className = "admin-card";
   card.innerHTML =
-    '<h3>Doctor profile</h3><p>Use the full professional name and add credentials only after verifying them.</p><div class="settings-grid"><label class="form-label">Professional name<input class="form-control" id="setting-doctor-name" maxlength="100"></label><label class="form-label">Years of experience<input class="form-control" id="setting-experience" type="number" min="0" max="70"></label><label class="form-label field-wide">Qualifications and registration<textarea class="form-control" id="setting-qualifications" rows="3" maxlength="300"></textarea></label></div>';
+    '<h3>Doctor profile</h3><p>Use the full professional name and add credentials only after verifying them.</p><div class="settings-grid"><label class="form-label">Professional name<input class="form-control" id="setting-doctor-name" maxlength="100"></label><label class="form-label">Years of experience<input class="form-control" id="setting-experience" type="number" min="0" max="70"></label><label class="form-label field-wide">Qualifications and registration<textarea class="form-control" id="setting-qualifications" rows="3" maxlength="300"></textarea></label></div><label class="check-row"><input id="setting-doctor-verified" type="checkbox"><span>I confirm the clinician identity, qualifications and registration details have been checked against reliable records.</span></label>';
   const locationCard = $("#setting-address").closest(".admin-card");
   locationCard.parentElement.insertBefore(card, locationCard);
 }
