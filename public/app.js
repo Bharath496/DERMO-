@@ -108,7 +108,7 @@ function clearError() {
 function showPage(n) {
   page = n;
   clearError();
-  $(".wizard-page").forEach((x) => (x.hidden = Number(x.dataset.page) !== n));
+  $$(".wizard-page").forEach((x) => (x.hidden = Number(x.dataset.page) !== n));
   $$(".progress-step").forEach((x) => {
     const k = Number(x.dataset.progress);
     x.classList.toggle("active", k === n);
@@ -345,7 +345,7 @@ function renderSuccess(data) {
   lastBooking = data;
   const a = data.appointment,
     root = $("#booking-success");
-  $(".wizard-page").forEach((x) => (x.hidden = true));
+  $$(".wizard-page").forEach((x) => (x.hidden = true));
   $(".wizard-top").hidden = true;
   root.hidden = false;
   root.innerHTML = `<div class="success-mark no-print">✓</div><p class="eyebrow no-print">ONLINE APPOINTMENT BOOKING</p><h3 class="no-print">Appointment status</h3><p class="no-print">Save your appointment reference and private access code to look it up later.</p><div class="success-status no-print"><b>APPOINTMENT STATUS</b></div><div class="review-details no-print"><div class="review-detail"><span>Reference</span><b>${escapeHtml(a.reference)}</b></div><div class="review-detail"><span>Consultation</span><b>${escapeHtml(a.service)}</b></div><div class="review-detail"><span>Date & time</span><b>${escapeHtml(prettyDate(a.day))}<br>${escapeHtml(prettyTime(a.start))}–${escapeHtml(prettyTime(a.end))} IST</b></div></div><div class="access-code-box no-print"><span>PRIVATE ACCESS CODE — SAVE THIS SEPARATELY</span><code>${escapeHtml(data.accessCode)}</code></div><p class="no-print">This access code is shown only once. It lets you retrieve your appointment later. No email or WhatsApp message was sent; call ${escapeHtml(config.phone)} for appointment changes or enquiries.</p><div class="print-sheet"><h2>RAMKUMAR DERMO CLINIC</h2><p>DERMATOLOGY · APPOINTMENT DOCUMENT</p><h3>APPOINTMENT STATUS</h3><dl><dt>Reference</dt><dd>${escapeHtml(a.reference)}</dd><dt>Patient</dt><dd>${escapeHtml(a.name)}</dd><dt>Mobile</dt><dd>${escapeHtml(a.phone)}</dd><dt>Consultation</dt><dd>${escapeHtml(a.service)}</dd><dt>Date</dt><dd>${escapeHtml(prettyDate(a.day))}</dd><dt>Time</dt><dd>${escapeHtml(prettyTime(a.start))}–${escapeHtml(prettyTime(a.end))} IST</dd><dt>Clinic contact</dt><dd>${escapeHtml(config.phone)}</dd><dt>Location</dt><dd>${escapeHtml(config.address || "Avinashi Road, Coimbatore")}</dd></dl><p>Current appointment status is shown above.</p></div><div class="success-actions no-print"><button type="button" class="button" id="download-pdf">Download appointment document <span>↓</span></button><button type="button" class="button button-quiet" id="print-document">Print appointment</button><a class="button button-quiet" href="/manage">Look up an appointment</a><button type="button" class="button button-quiet" id="copy-details">Copy reference & code</button></div>`;
