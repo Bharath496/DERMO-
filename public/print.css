@@ -1,13 +1,14 @@
 .print-sheet{display:none}
 @media print{
-  @page{size:A4;margin:12mm}
+  @page{size:A4;margin:14mm}
   body *{visibility:hidden!important}
   .print-sheet,.print-sheet *{visibility:visible!important}
-  .print-sheet{display:block!important;position:fixed;inset:0;width:100%;height:100%;padding:12mm;background:#fff;color:#17231e;font:11pt Arial,sans-serif}
-  .print-sheet h2{font:bold 20pt Arial,sans-serif;letter-spacing:.02em;color:#204b3f;margin:0 0 5mm}
-  .print-sheet h3{font:bold 13pt Arial,sans-serif;margin:10mm 0 5mm}
-  .print-sheet>p{font-size:9pt;line-height:1.5}
-  .print-sheet dl{display:grid;grid-template-columns:40mm 1fr;gap:4mm;margin:8mm 0}
-  .print-sheet dt{font-weight:bold;color:#66736c}
-  .print-sheet dd{margin:0;color:#1e2e28}
+  .print-sheet{display:block!important;position:fixed;inset:0;width:100%;min-height:100%;padding:14mm;background:#fff;color:#173642;font:10.5pt Arial,sans-serif}
+  .print-sheet h2{margin:0 0 3mm;padding:0 0 5mm;border-bottom:2px solid #0d7777;color:#103d4a;font:bold 19pt Arial,sans-serif;letter-spacing:.04em}
+  .print-sheet>p:first-of-type{color:#63857c;font-size:8pt;letter-spacing:.12em}
+  .print-sheet h3{margin:10mm 0 5mm;padding:4mm;background:#e8f4ed;color:#17634f;font:bold 12pt Arial,sans-serif}
+  .print-sheet dl{display:grid;grid-template-columns:42mm 1fr;gap:4mm 7mm;margin:8mm 0}
+  .print-sheet dt{font-size:8pt;font-weight:bold;letter-spacing:.08em;color:#6d8588}
+  .print-sheet dd{margin:0;color:#173642;font-size:10pt}
+  .print-sheet>p:last-child{margin-top:12mm;padding-top:5mm;border-top:1px solid #dce7e5;color:#607780;font-size:8pt;line-height:1.6}
 }
