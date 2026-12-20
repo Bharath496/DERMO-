@@ -2,13 +2,31 @@ name: Clinic app checks
 
 on:
   push:
-    branches: [main, production-rebuild]
+    branches: [main, production-rebuild, "upgrade/**"]
   pull_request:
     branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dermo_test
+          POSTGRES_PASSWORD: dermo_test_password
+          POSTGRES_DB: dermo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dermo_test -d dermo_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://dermo_test:dermo_test_password@127.0.0.1:5432/dermo_test
+      SESSION_SECRET: ci-only-session-secret-that-is-at-least-32-characters-long
+      DATA_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,8 +38,12 @@ jobs:
         run: |
           node --check server.js
           node --check scripts/create-admin.js
+          node --check scripts/setup-local.js
+          node --check scripts/integration-smoke.js
           node --check public/app.js
           node --check public/admin.js
           node --check public/manage.js
       - name: Repository tests
         run: npm test
+      - name: PostgreSQL booking and management integration
+        run: npm run test:integration

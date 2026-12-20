@@ -1,6 +1,7 @@
 "use strict";
 let csrf = "";
 const $ = (selector) => document.querySelector(selector);
+const prettyDate = (day) => new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(String(day).slice(0, 10) + "T12:00:00Z"));
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[char]));
@@ -67,10 +68,12 @@ async function lookup(event) {
       ["Status", labels[appointment.status] || appointment.status],
       ["Reference", appointment.reference],
       ["Patient", appointment.name],
+      ["Mobile", appointment.phone],
+      ["Age", appointment.age ? appointment.age + " years" : "Not provided"],
+      ["Email", appointment.email || "Not provided"],
       ["Consultation", appointment.service],
-      ["Date", appointment.day],
-      ["Time", appointment.start + " – " + appointment.end + " IST"],
-      ["Contact", appointment.phone]
+      ["Date", prettyDate(appointment.day)],
+      ["Time", appointment.start + " – " + appointment.end + " IST"]
     ];
     const note = appointment.status === "CONFIRMED"
       ? "This appointment is confirmed. Call the clinic for enquiries or changes."

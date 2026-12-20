@@ -66,7 +66,7 @@ function refreshClinicStatus(schedule) {
     .then((data) => {
       if (!label.isConnected) return;
       if (data?.holiday) { label.textContent = "Closed today"; return; }
-      if (time >= hours.open && time < hours.close) label.textContent = "Clinic hours now";
+      if (time >= hours.open && time < hours.close) label.textContent = "Within listed clinic hours";
       else if (time < hours.open) label.textContent = "Opens at " + prettyTime(hours.open);
       else label.textContent = "Closed for today";
     });
@@ -309,7 +309,7 @@ function dateAfterDays(day, count) {
 }
 function setupMap() {
   const verified = config.locationStatus === "verified" && config.address;
-  const area = "725B, First Floor, SR Complex, above South Indian Bank, Avinashi Road, Coimbatore - 641018";
+  const area = "Coimbatore, Tamil Nadu";
   const coords = verified && config.latitude && config.longitude ? `${config.latitude},${config.longitude}` : "";
   const query = verified ? (coords || config.address) : "Coimbatore, Tamil Nadu";
   $("#location-label").textContent = verified
@@ -326,9 +326,7 @@ function setupMap() {
   $("#map-status").textContent = verified
     ? "CLINIC ADDRESS AND MAP PIN"
     : "LOCATION AWAITING VERIFICATION";
-  $("#map-label").innerHTML = verified
-    ? "RAMKUMAR DERMO CLINIC<br><small>AVINASHI ROAD, COIMBATORE</small>"
-    : "COIMBATORE<br><small>CLINIC LOCATION PENDING</small>";
+  $("#map-label").textContent = verified ? "Ramkumar Dermo Clinic" : "Coimbatore · Clinic location pending";
   $("#map-link").href =
     `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(coords || query)}`;
   $("#map-link").textContent = verified
@@ -375,50 +373,77 @@ function validateDetails() {
 }
 function renderSuccess(data) {
   lastBooking = data;
-  const a = data.appointment,
-    root = $("#booking-success");
+  const a = data.appointment;
+  const root = $("#booking-success");
+  const confirmed = a.status === "CONFIRMED";
+  const statusLabel = confirmed ? "Confirmed appointment" : "Request received — awaiting clinic review";
+  const location = config.address || "Street address pending verification · Coimbatore, Tamil Nadu";
+  const email = a.email || "Not provided";
   $$(".wizard-page").forEach((x) => (x.hidden = true));
   $(".wizard-top").hidden = true;
   root.hidden = false;
-  root.innerHTML = `<div class="success-mark no-print">✓</div><p class="eyebrow no-print">ONLINE APPOINTMENT BOOKING</p><h3 class="no-print">Appointment status</h3><p class="no-print">Save your appointment reference and private access code to look it up later.</p><div class="success-status no-print"><b>APPOINTMENT STATUS</b></div><div class="review-details no-print"><div class="review-detail"><span>Reference</span><b>${escapeHtml(a.reference)}</b></div><div class="review-detail"><span>Consultation</span><b>${escapeHtml(a.service)}</b></div><div class="review-detail"><span>Date & time</span><b>${escapeHtml(prettyDate(a.day))}<br>${escapeHtml(prettyTime(a.start))}–${escapeHtml(prettyTime(a.end))} IST</b></div></div><div class="access-code-box no-print"><span>PRIVATE ACCESS CODE — SAVE THIS SEPARATELY</span><code>${escapeHtml(data.accessCode)}</code></div><p class="no-print">This access code is shown only once. It lets you retrieve your appointment later. No email or WhatsApp message was sent; call ${escapeHtml(config.phone)} for appointment changes or enquiries.</p><div class="print-sheet"><h2>RAMKUMAR DERMO CLINIC</h2><p>DERMATOLOGY · APPOINTMENT DOCUMENT</p><h3>APPOINTMENT STATUS</h3><dl><dt>Reference</dt><dd>${escapeHtml(a.reference)}</dd><dt>Patient</dt><dd>${escapeHtml(a.name)}</dd><dt>Mobile</dt><dd>${escapeHtml(a.phone)}</dd><dt>Consultation</dt><dd>${escapeHtml(a.service)}</dd><dt>Date</dt><dd>${escapeHtml(prettyDate(a.day))}</dd><dt>Time</dt><dd>${escapeHtml(prettyTime(a.start))}–${escapeHtml(prettyTime(a.end))} IST</dd><dt>Clinic contact</dt><dd>${escapeHtml(config.phone)}</dd><dt>Location</dt><dd>${escapeHtml(config.address || "Avinashi Road, Coimbatore")}</dd></dl><p>Current appointment status is shown above.</p></div><div class="success-actions no-print"><button type="button" class="button" id="download-pdf">Download appointment document <span>↓</span></button><button type="button" class="button button-quiet" id="print-document">Print appointment</button><a class="button button-quiet" href="/manage">Look up an appointment</a><button type="button" class="button button-quiet" id="copy-details">Copy reference & code</button></div>`;
-  const confirmed = a.status === "CONFIRMED";
-  root.querySelector(".eyebrow").textContent = "ONLINE APPOINTMENT BOOKING";
+  root.innerHTML = `
+    <div class="success-mark no-print">✓</div>
+    <p class="eyebrow no-print">ONLINE APPOINTMENT</p>
+    <h3 class="no-print"></h3>
+    <p class="no-print">Your appointment details are ready. Download or print the confirmation, and keep your private access code somewhere safe.</p>
+    <div class="success-status no-print"></div>
+    <div class="review-details no-print">
+      <div class="review-detail"><span>Reference</span><b>${escapeHtml(a.reference)}</b></div>
+      <div class="review-detail"><span>Consultation</span><b>${escapeHtml(a.service)}</b></div>
+      <div class="review-detail"><span>Date & time</span><b>${escapeHtml(prettyDate(a.day))}<br>${escapeHtml(prettyTime(a.start))}–${escapeHtml(prettyTime(a.end))} IST</b></div>
+    </div>
+    <div class="access-code-box no-print"><span>PRIVATE ACCESS CODE · SHOWN ONCE</span><code>${escapeHtml(data.accessCode)}</code><small>Required with your reference to retrieve this appointment. It is not printed on the appointment document.</small></div>
+    <p class="no-print">No email or WhatsApp notification was sent. For appointment changes or questions, call ${escapeHtml(config.phone)}.</p>
+    <article class="print-sheet appointment-paper">
+      <header class="paper-header">
+        <div class="paper-brand"><span>R+</span><div><b>RAMKUMAR DERMO CLINIC</b><small>DERMATOLOGY CARE · COIMBATORE</small></div></div>
+        <p>APPOINTMENT CONFIRMATION</p>
+      </header>
+      <div class="paper-status">${escapeHtml(statusLabel)}</div>
+      <p class="paper-intro">Please keep this confirmation for your records and refer to the booking reference if you contact the clinic.</p>
+      <div class="paper-reference"><small>BOOKING REFERENCE</small><b>${escapeHtml(a.reference)}</b></div>
+      <h4>Patient details</h4>
+      <dl>
+        <dt>Patient name</dt><dd>${escapeHtml(a.name)}</dd>
+        <dt>Mobile number</dt><dd>${escapeHtml(a.phone)}</dd>
+        <dt>Age</dt><dd>${escapeHtml(a.age ? a.age + " years" : "Not provided")}</dd>
+        <dt>Email</dt><dd>${escapeHtml(email)}</dd>
+      </dl>
+      <h4>Your visit</h4>
+      <dl>
+        <dt>Consultation</dt><dd>${escapeHtml(a.service)}</dd>
+        <dt>Clinician</dt><dd>${escapeHtml(config.doctor || "Clinic clinician")}</dd>
+        <dt>Appointment date</dt><dd>${escapeHtml(prettyDate(a.day))}</dd>
+        <dt>Appointment time</dt><dd>${escapeHtml(prettyTime(a.start))} – ${escapeHtml(prettyTime(a.end))} IST</dd>
+        <dt>Clinic contact</dt><dd>${escapeHtml(config.phone)}</dd>
+        <dt>Clinic location</dt><dd>${escapeHtml(location)}</dd>
+      </dl>
+      <h4>Before you arrive</h4>
+      <p>Please plan to arrive around 10 minutes before your scheduled time. Bring this confirmation and any previous prescriptions or reports you would like to discuss. If you need to change or cancel your visit, contact the clinic using the number above.</p>
+      <footer>Generated digitally by Ramkumar Dermo Clinic. This is an appointment record only, not a medical certificate or prescription.</footer>
+    </article>
+    <div class="success-actions no-print">
+      <button type="button" class="button button-primary" id="download-pdf">Download appointment confirmation ↓</button>
+      <button type="button" class="button button-quiet" id="print-document">Print confirmation</button>
+      <a class="button button-quiet" href="/manage">Manage / look up appointment</a>
+      <button type="button" class="button button-quiet" id="copy-details">Copy reference & code</button>
+    </div>`;
   root.querySelector("h3").textContent = confirmed
     ? `Your appointment is confirmed, ${a.name}.`
     : `Appointment status: ${a.status}.`;
-  root.querySelector("h3.no-print + p.no-print").textContent = confirmed
-    ? "Your selected time is booked. Save the reference and private access code to look it up later."
-    : "Save the reference and private access code to check this appointment later.";
   const statusBox = root.querySelector(".success-status");
   statusBox.textContent = confirmed
-    ? "CONFIRMED — YOUR APPOINTMENT IS BOOKED.\nCall the clinic for enquiries or changes."
-    : "REQUEST RECEIVED — WAITING FOR CLINIC REVIEW.\nThe clinic will contact you about this request.";
-  statusBox.style.whiteSpace = "pre-line";
-  root.querySelector(".print-sheet h3").textContent = confirmed
-    ? "CONFIRMED — APPOINTMENT BOOKED"
-    : "REQUEST RECEIVED — WAITING FOR CLINIC REVIEW";
-  root.querySelector(".print-sheet>p:last-child").textContent = confirmed
-    ? "This appointment is confirmed. Call the clinic for enquiries or changes."
-    : "This appointment request is awaiting clinic review.";
-  root.querySelectorAll(".review-detail").forEach((row) => {
-    if (row.querySelector("span")?.textContent === "Fee") row.remove();
-  });
-  root.querySelectorAll(".print-sheet dt").forEach((label) => {
-    if (label.textContent === "Fee") {
-      label.nextElementSibling?.remove();
-      label.remove();
-    }
-  });
-  $("#download-pdf").addEventListener("click", downloadDocument);
-  $("#print-document").addEventListener("click", () => window.print());
-  $("#copy-details").addEventListener("click", async () => {
+    ? "CONFIRMED — YOUR SELECTED TIME IS RESERVED."
+    : "REQUEST RECEIVED — THE CLINIC MUST REVIEW THIS REQUEST.";
+  root.querySelector("#download-pdf").addEventListener("click", downloadDocument);
+  root.querySelector("#print-document").addEventListener("click", () => window.print());
+  root.querySelector("#copy-details").addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(
-        `Appointment reference: ${a.reference}\nPrivate access code: ${data.accessCode}`,
-      );
-      $("#copy-details").textContent = "Copied";
+      await navigator.clipboard.writeText(`Appointment reference: ${a.reference}\\nPrivate access code: ${data.accessCode}`);
+      root.querySelector("#copy-details").textContent = "Copied";
     } catch {
-      $("#copy-details").textContent = `Reference: ${a.reference}`;
+      root.querySelector("#copy-details").textContent = "Copy unavailable";
     }
   });
   root.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -522,7 +547,7 @@ async function init() {
     $("#contact-whatsapp").href =
       `https://wa.me/${wa.length === 10 ? `91${wa}` : wa}`;
     $(".doctor-name").textContent = config.doctor;
-    $(".doctor-role").textContent = "Dermatology clinician";
+    $(".doctor-role").textContent = config.doctorRole;
     $(".doctor-experience").textContent = config.experience;
     $(".doctor-bio").textContent = /pending verification/i.test(config.qualifications)
       ? "Professional profile details will be published after the clinic verifies qualifications and registration information."
@@ -531,8 +556,8 @@ async function init() {
     $("#weekend-hours").textContent = period(config.schedule, [0, 6]);
     const openDays = Object.keys(config.schedule).length;
     $("#hours-seal").innerHTML = openDays
-      ? `OPEN<br><span>${openDays === 7 ? "7 DAYS" : `${openDays} DAYS`}</span>`
-      : "CLINIC<br><span>CLOSED</span>";
+      ? `SCHEDULE<br><span>${openDays === 7 ? "7 DAYS" : `${openDays} DAYS`}</span>`
+      : "VISITS<br><span>BY CALL</span>";
     setupMap();
     $("#booking-phone-link").textContent = readable;
     const bookingDisabled = $("#booking-disabled");

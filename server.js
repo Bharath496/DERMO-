@@ -41,10 +41,13 @@ const defaults = {
   doctor_name: "Clinic clinician",
   doctor_experience_years: "0",
   doctor_qualifications: "Qualifications and registration details pending verification.",
+  doctor_verified: "false",
+  privacy_notice_approved: "false",
+  retention_policy_approved: "false",
   slot_duration_minutes: "60",
   clinic_address: "725B, First Floor, SR Complex, above South Indian Bank, Avinashi Road, Coimbatore - 641018",
-  location_status: "verified",
-  location_note: "Clinic premises and map pin supplied by an authorised clinic representative.",
+  location_status: "pending",
+  location_note: "Premises and map pin must be confirmed by an authorised clinic representative.",
   location_latitude: "11.008962631225586",
   location_longitude: "76.97992706298828",
   privacy_notice: "",
@@ -152,33 +155,38 @@ async function serviceList() {
 async function publicConfig() {
   const values = await allSettings();
   const retentionDays = Number(values.record_retention_days) || 0;
+  const locationVerified = Boolean(String(values.clinic_address || "").trim()) && values.location_status === "verified";
+  const doctorVerified = values.doctor_verified === "true" && !/pending verification/i.test(values.doctor_qualifications || "");
+  const privacyApproved = values.privacy_notice_approved === "true" && String(values.privacy_notice || "").trim().length >= 100;
+  const retentionApproved = values.retention_policy_approved === "true" && retentionDays >= 30 && retentionDays <= 3650;
   const readiness = [];
-  if (!String(values.clinic_address || "").trim() || values.location_status !== "verified") readiness.push("Confirm the clinic address and map pin.");
-  if (/pending verification/i.test(values.doctor_qualifications || "")) readiness.push("Add the doctor's verified qualifications and registration details.");
-  if (String(values.privacy_notice || "").trim().length < 100) readiness.push("Add an approved patient privacy notice.");
-  if (retentionDays < 30 || retentionDays > 3650) readiness.push("Set the clinic-approved patient-record retention period (30–3,650 days).");
+  if (!locationVerified) readiness.push("Confirm the clinic address and map pin.");
+  if (!doctorVerified) readiness.push("Verify the doctor's qualifications and registration details.");
+  if (!privacyApproved) readiness.push("Add and explicitly approve the patient privacy notice.");
+  if (!retentionApproved) readiness.push("Set and explicitly approve the clinic patient-record retention period (30–3,650 days).");
   return {
     name: "Ramkumar Dermo Clinic",
     specialty: "Dermatology and skin care",
-    doctor: values.doctor_name || defaults.doctor_name,
-    experience: /pending verification/i.test(values.doctor_qualifications || "")
+    doctor: doctorVerified ? (values.doctor_name || defaults.doctor_name) : "Clinic clinician",
+    doctorRole: doctorVerified ? "Clinic clinician" : "Clinician profile pending verification",
+    experience: !doctorVerified
       ? "Experience details pending verification"
       : Number(values.doctor_experience_years) > 0
         ? `${values.doctor_experience_years} years of experience`
         : "Experience not specified",
-    qualifications: values.doctor_qualifications || defaults.doctor_qualifications,
+    qualifications: doctorVerified ? values.doctor_qualifications : defaults.doctor_qualifications,
     phone: values.clinic_phone || defaults.clinic_phone,
     whatsapp: values.whatsapp_phone || defaults.whatsapp_phone,
-    address: values.clinic_address || "",
-    locationStatus: values.location_status || "pending",
+    address: locationVerified ? values.clinic_address : "",
+    locationStatus: locationVerified ? "verified" : "pending",
     locationNote: values.location_note || "",
-    latitude: Number(values.location_latitude) || null,
-    longitude: Number(values.location_longitude) || null,
+    latitude: locationVerified ? (Number(values.location_latitude) || null) : null,
+    longitude: locationVerified ? (Number(values.location_longitude) || null) : null,
     schedule: JSON.parse(values.schedule_json || defaults.schedule_json),
     duration: Number(values.slot_duration_minutes) || 60,
     services: JSON.parse(values.services_json || defaults.services_json),
-    privacyNotice: values.privacy_notice || "The clinic has not yet published its approved privacy notice. Online appointment booking is temporarily unavailable.",
-    retentionDays,
+    privacyNotice: privacyApproved ? values.privacy_notice : "The clinic has not yet published its approved privacy notice. Online appointment booking is temporarily unavailable.",
+    retentionDays: retentionApproved ? retentionDays : 0,
     bookingEnabled: readiness.length === 0,
     bookingReadiness: readiness,
     notificationsConfigured: false
@@ -306,66 +314,108 @@ function formatDate(value) {
 function pdfBuffer(appointment, clinic) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
-      size: "A4", margin: 46,
-      info: { Title: `Appointment ${appointment.reference}`, Author: clinic.name }
+      size: "A4", margin: 42,
+      info: {
+        Title: `Appointment confirmation ${appointment.reference}`,
+        Author: clinic.name,
+        Subject: "Patient appointment confirmation"
+      }
     });
-    const phoneDigits = String(clinic.phone || "").replace(/\D/g, "");
-    const phoneDisplay = phoneDigits.length === 10 ? `+91 ${phoneDigits}` : phoneDigits ? `+${phoneDigits}` : "Not configured";
     const chunks = [];
     doc.on("data", chunk => chunks.push(chunk));
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
 
+    const W = 595.28;
+    const left = 42;
+    const contentW = W - left * 2;
+    const phoneDigits = String(clinic.phone || "").replace(/\D/g, "");
+    const phoneDisplay = phoneDigits.length === 10
+      ? `+91 ${phoneDigits.slice(0,5)} ${phoneDigits.slice(5)}`
+      : phoneDigits ? `+${phoneDigits}` : "Please contact the clinic";
     const status = appointment.status === "CONFIRMED"
-      ? { label: "CONFIRMED APPOINTMENT", ink: "#17634f", fill: "#e5f4ed", note: "Your selected appointment time is reserved. Contact the clinic if you need to make a change." }
+      ? { label: "APPOINTMENT CONFIRMED", ink: "#17634f", fill: "#e7f4ed", note: "Your selected appointment time is reserved." }
       : appointment.status === "CANCELLED"
-        ? { label: "CANCELLED", ink: "#8a4545", fill: "#f8eaea", note: "This appointment has been cancelled. Contact the clinic if you need assistance." }
+        ? { label: "APPOINTMENT CANCELLED", ink: "#914747", fill: "#faeeee", note: "This appointment is cancelled. Contact the clinic if you need assistance." }
         : appointment.status === "REJECTED"
-          ? { label: "NOT APPROVED", ink: "#8a4545", fill: "#f8eaea", note: "This appointment was not approved. Contact the clinic for assistance." }
-          : { label: "REQUEST RECEIVED", ink: "#8b6425", fill: "#fbf2df", note: "This request is awaiting clinic review. Contact the clinic if you need help." };
+          ? { label: "REQUEST NOT APPROVED", ink: "#914747", fill: "#faeeee", note: "This request was not approved. Contact the clinic for assistance." }
+          : { label: "REQUEST RECEIVED", ink: "#8a6425", fill: "#fbf3e2", note: "Your request is awaiting clinic review. The selected time is not yet confirmed." };
 
-    doc.rect(0, 0, 595, 180).fill("#103d4a");
-    doc.circle(536, 66, 78).fill("#155666");
-    doc.circle(536, 66, 54).lineWidth(1).strokeColor("#73b7aa").stroke();
-    doc.roundedRect(46, 34, 48, 48, 12).fill("#dff3e9");
-    doc.fillColor("#155a54").font("Helvetica-Bold").fontSize(16).text("R+", 57, 49);
-    doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(18).text(clinic.name.toUpperCase(), 110, 36, { width: 390 });
-    doc.fillColor("#c4e5dd").font("Helvetica").fontSize(9).text("DERMATOLOGY · APPOINTMENT RECORD", 110, 63);
-    doc.fillColor("#f4fbf8").font("Helvetica").fontSize(9).text(clinic.address || "Coimbatore", 46, 108, { width: 470, lineGap: 2 });
-    doc.fillColor("#d8eee8").font("Helvetica").fontSize(9).text(`Clinic contact  ${phoneDisplay}`, 46, 145);
-
-    doc.fillColor("#153d4a").font("Helvetica-Bold").fontSize(20).text("Appointment details", 46, 207);
-    doc.fillColor("#71858b").font("Helvetica").fontSize(9).text("Keep this document for your records. Your appointment status is shown below.", 46, 234);
-    doc.roundedRect(46, 258, 503, 36, 8).fill(status.fill);
-    doc.fillColor(status.ink).font("Helvetica-Bold").fontSize(10).text(status.label, 60, 270, { width: 475 });
-    doc.fillColor("#68808a").font("Helvetica-Bold").fontSize(8).text("BOOKING REFERENCE", 46, 320);
-    doc.roundedRect(46, 338, 503, 48, 8).fill("#eef5f4");
-    doc.fillColor("#173f4b").font("Helvetica-Bold").fontSize(14).text(appointment.reference, 62, 354);
-
-    const drawField = (x, y, label, value, width = 220) => {
-      doc.fillColor("#789098").font("Helvetica-Bold").fontSize(8).text(label.toUpperCase(), x, y);
-      doc.fillColor("#193f4c").font("Helvetica").fontSize(11).text(String(value || "—"), x, y + 16, { width, lineGap: 2 });
+    const smallLabel = (label, x, y, width = 220) => {
+      doc.fillColor("#6b818d").font("Helvetica-Bold").fontSize(7.5)
+        .text(label.toUpperCase(), x, y, { width, characterSpacing: 0.45 });
     };
-    drawField(46, 411, "Patient", appointment.name, 225);
-    drawField(305, 411, "Mobile", appointment.phone, 230);
-    drawField(46, 466, "Consultation", appointment.service, 490);
-    doc.roundedRect(46, 520, 503, 82, 8).fill("#eaf5f1");
-    drawField(63, 539, "Appointment date", formatDate(appointment.day), 225);
-    drawField(318, 539, "Appointment time (IST)", `${formatTime(appointment.start)} – ${formatTime(appointment.end)}`, 210);
-    doc.moveTo(297, 536).lineTo(297, 586).strokeColor("#c8e0d8").stroke();
+    const value = (text, x, y, width = 220, size = 10.5) => {
+      doc.fillColor("#18394e").font("Helvetica").fontSize(size)
+        .text(String(text || "—"), x, y, { width, lineGap: 2 });
+    };
+    const field = (label, text, x, y, width = 230) => {
+      smallLabel(label, x, y, width);
+      value(text, x, y + 14, width, 10.5);
+    };
 
-    doc.fillColor("#173f4b").font("Helvetica-Bold").fontSize(10).text("Before you arrive", 46, 628);
-    doc.fillColor("#617982").font("Helvetica").fontSize(9).text(
-      "Please bring this appointment record and any relevant prescriptions or reports you choose to share with the clinician.",
-      46, 647, { width: 495, lineGap: 3 }
-    );
-    doc.roundedRect(46, 699, 503, 45, 8).fill("#f1f6f5");
-    doc.fillColor(status.ink).font("Helvetica-Bold").fontSize(9).text(status.label, 60, 708, { width: 470 });
-    doc.fillColor("#5f7780").font("Helvetica").fontSize(8).text(status.note, 60, 723, { width: 470 });
-    doc.fillColor("#8a9ba0").font("Helvetica").fontSize(7).text(
-      "Generated digitally by Ramkumar Dermo Clinic. This document is not a medical certificate or prescription.",
-      46, 774, { width: 503, align: "center" }
-    );
+    // Branded masthead.
+    doc.rect(0, 0, W, 154).fill("#102f49");
+    doc.circle(545, 32, 102).fill("#16475a");
+    doc.circle(545, 32, 72).lineWidth(1).strokeColor("#4b9a91").stroke();
+    doc.roundedRect(left, 31, 48, 48, 12).fill("#e5f3ec");
+    doc.fillColor("#0d6670").font("Helvetica-Bold").fontSize(16).text("R+", left + 11, 47);
+    doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(17)
+      .text(String(clinic.name || "Clinic").toUpperCase(), 105, 34, { width: 405 });
+    doc.fillColor("#bfe0d8").font("Helvetica").fontSize(8.5)
+      .text("DERMATOLOGY CARE  /  PATIENT APPOINTMENT SERVICES", 105, 60, { width: 420 });
+    doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(23).text("Appointment confirmation", left, 98);
+    doc.fillColor("#d0e4e2").font("Helvetica").fontSize(8.5)
+      .text(clinic.address || "Street address pending verification · Coimbatore, Tamil Nadu", left, 130, { width: 360 });
+    doc.fillColor("#d0e4e2").font("Helvetica").fontSize(8.5)
+      .text(phoneDisplay, 420, 130, { width: 130, align: "right" });
+
+    // Status and reference.
+    doc.roundedRect(left, 177, contentW, 43, 9).fill(status.fill);
+    doc.circle(left + 19, 198, 5).fill(status.ink);
+    doc.fillColor(status.ink).font("Helvetica-Bold").fontSize(10)
+      .text(status.label, left + 34, 191, { width: contentW - 50 });
+    doc.fillColor("#718691").font("Helvetica-Bold").fontSize(7.5)
+      .text("YOUR BOOKING REFERENCE", left, 244, { characterSpacing: 0.6 });
+    doc.roundedRect(left, 261, contentW, 45, 8).fill("#f0f5f7");
+    doc.fillColor("#163a50").font("Helvetica-Bold").fontSize(15)
+      .text(appointment.reference, left + 15, 276, { width: contentW - 30 });
+    doc.fillColor("#718691").font("Helvetica").fontSize(7.5)
+      .text("Keep this reference when contacting the clinic.", left, 313);
+
+    // Patient information.
+    doc.fillColor("#17384d").font("Helvetica-Bold").fontSize(12).text("Patient details", left, 349);
+    doc.moveTo(left, 368).lineTo(W - left, 368).strokeColor("#dce7eb").lineWidth(1).stroke();
+    field("Patient name", appointment.name, left, 386, 235);
+    field("Mobile number", appointment.phone, 310, 386, 235);
+    field("Age", appointment.age ? `${appointment.age} years` : "Not provided", left, 435, 235);
+    field("Email address", appointment.email || "Not provided", 310, 435, 235);
+
+    // Visit details.
+    doc.fillColor("#17384d").font("Helvetica-Bold").fontSize(12).text("Your visit", left, 495);
+    doc.roundedRect(left, 516, contentW, 124, 10).fill("#eaf4f1");
+    field("Consultation", appointment.service, left + 16, 533, contentW - 32);
+    field("Clinician", clinic.doctor || "Clinic clinician", left + 16, 568, contentW - 32);
+    field("Appointment date", formatDate(appointment.day), left + 16, 605, 235);
+    field("Appointment time · IST", `${formatTime(appointment.start)} – ${formatTime(appointment.end)}`, 310, 605, 225);
+
+    // Arrival guidance.
+    doc.fillColor("#17384d").font("Helvetica-Bold").fontSize(11).text("Before you arrive", left, 660);
+    doc.fillColor("#5d7280").font("Helvetica").fontSize(8.5)
+      .text("Please plan to arrive around 10 minutes before your scheduled time. Bring this confirmation and any previous prescriptions or reports you would like to discuss. If you need to change or cancel your visit, contact the clinic using the number above.", left, 679, { width: contentW, lineGap: 3 });
+    doc.roundedRect(left, 735, contentW, 40, 8).fill(status.fill);
+    doc.fillColor(status.ink).font("Helvetica-Bold").fontSize(8.5)
+      .text(status.label, left + 12, 743, { width: contentW - 24 });
+    doc.fillColor("#526a75").font("Helvetica").fontSize(7.5)
+      .text(status.note, left + 12, 757, { width: contentW - 24 });
+
+    doc.moveTo(left, 789).lineTo(W - left, 789).strokeColor("#dce7eb").stroke();
+    const generated = new Intl.DateTimeFormat("en-IN", {
+      day: "numeric", month: "short", year: "numeric",
+      hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata"
+    }).format(new Date());
+    doc.fillColor("#7b8e97").font("Helvetica").fontSize(7)
+      .text(`Generated ${generated} IST  ·  Digital appointment record  ·  Not a medical certificate or prescription`, left, 800, { width: contentW, align: "center" });
     doc.end();
   });
 }
@@ -469,6 +519,7 @@ app.post("/api/appointments", requireCsrf, asyncHandler(async (req, res) => {
   if (!slot) return res.status(409).json({ error: "That time is no longer available. Choose another slot." });
   const reference = newReference();
   const accessCode = crypto.randomBytes(16).toString("base64url");
+  const privacyNoticeHash = crypto.createHash("sha256").update(config.privacyNotice, "utf8").digest("hex");
   const phoneIndex = searchIndex(phone);
   const serviceIndex = searchIndex(service);
   try {
@@ -492,11 +543,11 @@ app.post("/api/appointments", requireCsrf, asyncHandler(async (req, res) => {
       );
       if (duplicate.rowCount) throw Object.assign(new Error("An active booking for this consultation already exists on that day."), { code: "DUPLICATE_REQUEST" });
       await client.query(
-        `INSERT INTO appointments(reference,access_hash,patient_name,patient_name_index,phone,phone_index,email,age,service,service_index,day,start_time,end_time,reason,status)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'CONFIRMED')`,
-        [reference, hashAccess(accessCode), encryptField(name), searchIndex(name), encryptField(phone), phoneIndex, encryptField(email), encryptField(age), encryptField(service), serviceIndex, day, slot.start, slot.end, encryptField(reason)]
+        `INSERT INTO appointments(reference,access_hash,patient_name,patient_name_index,phone,phone_index,email,age,service,service_index,day,start_time,end_time,reason,privacy_notice_hash,privacy_consent_at,status)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,now(),'CONFIRMED')`,
+        [reference, hashAccess(accessCode), encryptField(name), searchIndex(name), encryptField(phone), phoneIndex, encryptField(email), encryptField(age), encryptField(service), serviceIndex, day, slot.start, slot.end, encryptField(reason), privacyNoticeHash]
       );
-      await audit(client, reference, "patient", "CONFIRMED", "Patient booked an available appointment time online.");
+      await audit(client, reference, "patient", "CONFIRMED", `Patient booked online; approved privacy notice SHA-256: ${privacyNoticeHash}.`);
     });
   } catch (error) {
     if (["SLOT_CONFLICT", "DUPLICATE_REQUEST", "HOLIDAY"].includes(error.code)) return res.status(409).json({ error: error.message });
@@ -664,27 +715,34 @@ app.put("/api/admin/settings", requireAdmin, requireCsrf, asyncHandler(async (re
     if (!plan || appointment.start_time < plan.open || appointment.end_time > plan.close) return res.status(409).json({ error: `Existing active appointment on ${appointment.day} falls outside those hours. Reschedule or resolve it first.` });
   }
   const address = String(body.address || "").trim().slice(0, 240);
+  const locationVerified = body.locationVerified === true;
   const locationNote = String(body.locationNote || "").trim().slice(0, 240);
   const latitude = String(body.latitude ?? await setting("location_latitude")).trim();
   const longitude = String(body.longitude ?? await setting("location_longitude")).trim();
   if ((latitude && !Number.isFinite(Number(latitude))) || (longitude && !Number.isFinite(Number(longitude))) || Boolean(latitude) !== Boolean(longitude) || (latitude && (Math.abs(Number(latitude)) > 90 || Math.abs(Number(longitude)) > 180))) return res.status(400).json({ error: "Enter a valid latitude and longitude together, or leave both blank." });
+  if (locationVerified && (!latitude || !longitude)) return res.status(400).json({ error: "Add and verify both map coordinates before confirming the clinic location." });
   const privacyNotice = String(body.privacyNotice || "").trim();
   const retentionDays = Number(body.retentionDays);
+  const privacyNoticeApproved = body.privacyNoticeApproved === true && privacyNotice.length >= 100;
+  const retentionPolicyApproved = body.retentionPolicyApproved === true && retentionDays >= 30 && retentionDays <= 3650;
   if (privacyNotice.length > 5000) return res.status(400).json({ error: "Privacy notice must be 5,000 characters or fewer." });
   if (!Number.isInteger(retentionDays) || (retentionDays !== 0 && (retentionDays < 30 || retentionDays > 3650))) return res.status(400).json({ error: "Retention must be disabled (0) or set to 30–3,650 days." });
   const doctor = String(body.doctorName || await setting("doctor_name")).trim();
   const experience = Number(body.experienceYears ?? await setting("doctor_experience_years"));
   const qualifications = String(body.qualifications || await setting("doctor_qualifications")).trim();
+  const doctorVerified = body.doctorVerified === true && !/pending verification/i.test(qualifications);
   if (doctor.length < 3 || doctor.length > 100 || !Number.isInteger(experience) || experience < 0 || experience > 70 || qualifications.length < 5 || qualifications.length > 300) return res.status(400).json({ error: "Check the doctor profile fields. Add credentials only after verifying them." });
   const services = Array.isArray(body.services) ? [...new Set(body.services.map(x => String(x).trim()).filter(Boolean))] : await serviceList();
   if (!services.length || services.length > 30 || services.some(x => x.length < 2 || x.length > 80)) return res.status(400).json({ error: "Add 1 to 30 consultation reasons, each 2 to 80 characters long." });
   const entries = {
     clinic_phone: phone, whatsapp_phone: whatsapp, slot_duration_minutes: String(duration),
     schedule_json: JSON.stringify(schedule), clinic_address: address, location_note: locationNote,
-    location_status: address ? "verified" : "pending", location_latitude: latitude,
+    location_status: address && locationVerified ? "verified" : "pending", location_latitude: latitude,
     location_longitude: longitude, privacy_notice: privacyNotice,
     record_retention_days: String(retentionDays), doctor_name: doctor,
     doctor_experience_years: String(experience), doctor_qualifications: qualifications,
+    doctor_verified: String(doctorVerified), privacy_notice_approved: String(privacyNoticeApproved),
+    retention_policy_approved: String(retentionPolicyApproved),
     services_json: JSON.stringify(services)
   };
   await withTransaction(async client => {

@@ -1,0 +1,165 @@
+/* Patient-first visual refresh — layered over the existing accessible structure. */
+:root{
+  --ink:#17324a;--deep:#102f49;--teal:#087f82;--teal2:#08666d;--mint:#e9f5f1;
+  --paper:#f7fafc;--muted:#586b7c;--line:#dce6ec;--gold:#c89c62;
+  --serif:Georgia,"Times New Roman",serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:0 22px 60px rgba(16,47,73,.09)
+}
+body{background:#f8fafb;color:var(--ink);font-size:14px}
+.container{width:min(1200px,91%)}
+.utility-bar{background:#0b263c;font-size:11px}
+.utility-inner{min-height:36px}
+.site-header{background:rgba(255,255,255,.94);border-bottom:1px solid #e5edf1;box-shadow:0 5px 22px rgba(16,47,73,.035)}
+.header-inner{min-height:82px}
+.brand{gap:12px}
+.brand-mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#0d4c61,#087f82);box-shadow:0 7px 18px #087f8225}
+.brand-copy b{font-size:13px;letter-spacing:.13em;color:#12324b}
+.brand-copy small{font-size:9px;letter-spacing:.2em}
+.main-nav{gap:clamp(14px,2vw,28px);font-size:12px;color:#425d70}
+.main-nav a:not(.nav-cta):hover{color:var(--teal)}
+.nav-cta{padding:14px 19px;border-radius:9px;background:#087f82;box-shadow:0 8px 18px #087f8225}
+.hero-section{position:relative;isolation:isolate;overflow:hidden;padding:clamp(66px,8vw,112px) 0;background:linear-gradient(110deg,#f4f9fb 0%,#edf6f5 56%,#e7f2f0 100%)}
+.hero-section:before{content:"";position:absolute;z-index:-1;width:560px;height:560px;right:-120px;top:-220px;border:1px solid #b7d5d2;border-radius:50%;box-shadow:0 0 0 38px #ffffff42,0 0 0 88px #ffffff2b}
+.hero-grid{grid-template-columns:1.02fr .98fr;gap:6%;max-width:1200px}
+.eyebrow{font-size:10px;letter-spacing:.16em;color:#08777a}
+.hero-copy h1{font-size:clamp(48px,5.6vw,76px);line-height:1.01;letter-spacing:-.055em}
+.hero-copy h1 em{color:#087f82}
+.hero-intro{max-width:520px;margin:24px 0 30px;font-size:15px;line-height:1.8;color:#52697a}
+.button{min-height:49px;padding:14px 21px;border-radius:9px;font-size:12px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.button:hover{transform:translateY(-2px)}
+.button-primary{background:linear-gradient(135deg,#087f82,#086b76);box-shadow:0 10px 22px #087f822b}
+.text-link{font-size:12px}
+.hero-proof{margin-top:38px}
+.hero-proof>span{width:42px;height:42px;background:#dcefe9}
+.hero-proof b{font-size:11px}
+.hero-proof small{font-size:10px}
+.hero-art{height:470px;border-radius:24px 140px 24px 24px;background:linear-gradient(145deg,#d6eae5,#f1f6f3);box-shadow:0 28px 70px #17364218}
+.art-sun{width:275px;height:275px;background:#c2ded5}
+.art-orbit{width:380px;height:380px;border-color:#80b6aa}
+.art-person{transform:translateX(-50%) scale(1.08);transform-origin:bottom center}
+.art-note{right:22px;bottom:22px;border:1px solid #e4eeea;box-shadow:0 15px 35px #17364220}
+.quick-strip{background:#fff;border-block:1px solid #e6edf0}
+.quick-grid{padding:24px 0}
+.quick-grid>div{padding:5px 28px}
+.quick-grid i{font-size:23px;color:#087f82}
+.quick-grid b{font-size:12px}
+.quick-grid small{font-size:10px;line-height:1.5}
+.section{padding:clamp(68px,7vw,100px) 0}
+.section-heading{margin-bottom:38px}
+.section-heading h2,.clinician-copy h2,.hours-grid h2,.booking-intro h2,.visit-copy h2,.contact-grid h2,.privacy-grid h2{font-size:clamp(42px,4.8vw,60px)}
+.section-intro{font-size:13px;line-height:1.8}
+.care-section{background:#fff}
+.care-grid{gap:16px}
+.care-card{min-height:260px;padding:24px;border:1px solid #e2eaee;border-radius:16px;box-shadow:0 7px 24px #17364208;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.care-card:hover{transform:translateY(-5px);border-color:#b8d9d1;box-shadow:0 20px 38px #17364212}
+.care-card>small{font-size:9px;color:#66817e}
+.care-symbol{width:48px;height:48px;display:grid;place-items:center;margin:20px 0 15px;border-radius:14px;background:#eaf5f1;color:#087f82}
+.care-card h3{font-size:23px}
+.care-card p{font-size:11px;line-height:1.75;color:#5b6f7d}
+.care-card a{font-size:10px}
+.section-footnote{padding:13px 16px;border-left:3px solid #d1a66f;border-radius:0 8px 8px 0;background:#fbf7ef;font-size:10px}
+.clinician-section{padding:clamp(65px,7vw,96px) 0;background:#edf5f2}
+.clinician-grid{gap:8%}
+.clinician-art{height:370px;border-radius:22px;background:linear-gradient(145deg,#d6e8e0,#eaf2ed)}
+.clinician-monogram{font-size:145px;color:#2c7772}
+.clinician-copy h2{line-height:1.08}
+.clinician-lede{font-size:13px;line-height:1.85}
+.doctor-name{font-size:25px}
+.doctor-role,.doctor-bio{font-size:11px;line-height:1.75}
+.doctor-facts{gap:32px}
+.doctor-facts b{font-size:11px}
+.doctor-facts small{font-size:9px}
+.hours-section{padding:70px 0;background:linear-gradient(115deg,#102f49,#0a5968)}
+.hours-grid{gap:5%}
+.hours-note{font-size:11px}
+.hours-table>div{padding:16px 0;font-size:11px}
+.hours-table small{font-size:10px}
+.hours-seal{width:106px;height:106px}
+.booking-section{padding:clamp(70px,8vw,108px) 0;background:linear-gradient(120deg,#edf5f2 0%,#f8fafb 48%,#f1f7f8 100%)}
+.booking-layout{grid-template-columns:.7fr 1.3fr;gap:6%}
+.booking-intro>p:not(.eyebrow){font-size:13px;line-height:1.85}
+.booking-side-note strong{font-size:11px}
+.booking-side-note small,.booking-side-note a{font-size:10px}
+.booking-card{border:1px solid #dce8eb;border-radius:20px;box-shadow:0 28px 75px #17364217}
+.booking-card-head{min-height:122px;padding:25px 30px;background:linear-gradient(115deg,#102f49,#08777d)}
+.booking-card-head small{font-size:9px}
+.booking-card-head strong{font-size:27px}
+.booking-card-head span{font-size:10px}
+.booking-card-head>b{width:50px;height:50px;border-radius:14px}
+.wizard-top{padding:20px 30px;background:#f4f8f8}
+.progress-step{font-size:10px}
+.progress-step i{width:29px;height:29px}
+.wizard-page,.booking-success{padding:32px}
+.wizard-title h3{font-size:27px}
+.wizard-title p{font-size:11px}
+.service-options{gap:10px}
+.service-option{min-height:58px;padding:14px;border-radius:10px;font-size:11px}
+.form-label{font-size:11px}
+.form-control{min-height:48px;border-radius:9px;font-size:13px}
+.slot-options{grid-template-columns:repeat(3,1fr);gap:9px}
+.slot-button{min-height:44px;border-radius:9px;font-size:11px}
+.check-row{font-size:10px;line-height:1.75}
+.review-details{gap:14px;padding:20px;border-radius:12px}
+.review-detail{font-size:11px}
+.review-notice{font-size:10px;border-radius:0 8px 8px 0}
+.booking-disabled{padding:30px}
+.booking-disabled p,.booking-disabled li{font-size:11px}
+.visit-section{padding:clamp(68px,7vw,94px) 0;background:#fff}
+.visit-grid{gap:8%}
+.visit-copy>p:not(.eyebrow){font-size:13px;line-height:1.85}
+.map-card{padding:13px;border:1px solid #e3ecee;border-radius:18px;box-shadow:var(--shadow)}
+.map-placeholder{min-height:320px;border-radius:12px}
+.map-caption{font-size:9px}
+.contact-section{padding:72px 0;background:linear-gradient(120deg,#e0efeb,#eff6f5)}
+.contact-cards{gap:14px}
+.contact-cards a{padding:22px;border:1px solid #fff;border-radius:14px;box-shadow:0 8px 24px #17364208;transition:transform .18s ease,box-shadow .18s ease}
+.contact-cards a:hover{transform:translateY(-3px);box-shadow:0 16px 30px #17364210}
+.contact-cards small{font-size:9px}
+.contact-cards b{font-size:18px}
+.contact-cards span{font-size:10px}
+.privacy-section{padding:78px 0;background:#f8fafb}
+.privacy-copy{padding:26px;border:1px solid #e2eaee;border-radius:14px}
+.privacy-copy p{font-size:11px;line-height:1.9}
+.site-footer{background:#0b263c}
+.footer-main{min-height:130px}
+.footer-bottom{min-height:62px;font-size:9px}
+.manage-main{padding:70px 5%;background:radial-gradient(ellipse at 18% 8%,#dceee8,transparent 42%),#f6f9fb}
+.manage-card{padding:clamp(25px,5vw,42px);border:1px solid #e1eaf0;border-radius:20px;box-shadow:0 25px 70px #17364214}
+.manage-card h1{font-size:clamp(36px,5vw,48px)}
+.manage-card>p{font-size:12px;line-height:1.85}
+.manage-form{gap:17px}
+.manage-result{padding:20px;border-radius:12px}
+.manage-result table{font-size:11px}
+.manage-result td{padding:11px 5px}
+:focus-visible{outline:3px solid #d39a4c;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.62;transform:none}
+@media(max-width:950px){
+ .main-nav{gap:12px}.booking-layout{grid-template-columns:1fr;gap:25px}.booking-intro{position:static}
+ .hero-art{height:400px}
+}
+@media(max-width:700px){
+ .utility-inner{min-height:34px}.header-inner{min-height:70px}
+ .main-nav{top:70px;padding:14px 5%;border-bottom:1px solid var(--line)}
+ .main-nav>a{padding:14px 4px;font-size:13px}
+ .hero-section{padding:55px 0 45px}.hero-grid{grid-template-columns:1fr;gap:32px}
+ .hero-copy h1{font-size:clamp(43px,11vw,58px)}
+ .hero-intro{font-size:13px}.hero-art{height:320px;max-width:100%;border-radius:20px 110px 20px 20px}
+ .art-sun{width:210px;height:210px}.art-orbit{width:290px;height:290px}
+ .quick-grid>div{padding:13px 0}.quick-grid b{font-size:11px}.quick-grid small{font-size:9px}
+ .section{padding:62px 0}.section-heading h2,.clinician-copy h2,.hours-grid h2,.booking-intro h2,.visit-copy h2,.contact-grid h2,.privacy-grid h2{font-size:43px}
+ .care-grid{grid-template-columns:1fr 1fr;gap:9px}.care-card{min-height:220px;padding:16px;border-radius:13px}
+ .care-card h3{font-size:19px}.care-card p{font-size:10px}
+ .clinician-art{height:250px}.clinician-grid{gap:25px}
+ .hours-grid{grid-template-columns:1fr auto;gap:18px}.hours-table{grid-column:1/-1}.hours-seal{grid-column:2;grid-row:1;width:78px;height:78px}
+ .booking-section{padding:62px 0}.booking-card-head{padding:18px}.wizard-top{padding:14px 12px}
+ .progress-step{font-size:8px;gap:5px}.progress-step i{width:23px;height:23px}
+ .wizard-page,.booking-success{padding:22px 16px}.wizard-title h3{font-size:23px}
+ .service-options{grid-template-columns:1fr}.patient-fields{grid-template-columns:1fr}.field-wide{grid-column:auto}
+ .slot-options{grid-template-columns:repeat(2,1fr)}
+ .wizard-actions .button{min-width:0;flex:1;padding:11px 8px;font-size:10px}
+ .visit-grid,.contact-grid,.privacy-grid{grid-template-columns:1fr;gap:24px}
+ .map-placeholder{min-height:245px}.contact-cards{grid-template-columns:1fr 1fr}
+ .footer-main{padding:20px 0;flex-wrap:wrap}.footer-bottom{padding:16px 0;flex-wrap:wrap}
+}
+@media(max-width:380px){.care-grid,.contact-cards{grid-template-columns:1fr}.progress-step span{font-size:7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -59,6 +59,8 @@ CREATE TABLE IF NOT EXISTS appointments (
   CHECK (end_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
   CHECK (end_time > start_time)
 );
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS privacy_notice_hash char(64) NOT NULL DEFAULT '';
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS privacy_consent_at timestamptz;
 CREATE UNIQUE INDEX IF NOT EXISTS appointments_active_slot_idx
   ON appointments(day, start_time)
   WHERE status IN ('REQUEST_RECEIVED','CONFIRMED');
@@ -82,4 +84,4 @@ CREATE TABLE IF NOT EXISTS appointment_events (
   details text NOT NULL DEFAULT '',
   created_at timestamptz NOT NULL DEFAULT now()
 );
-INSERT INTO schema_migrations(version) VALUES (1) ON CONFLICT(version) DO NOTHING;
+INSERT INTO schema_migrations(version) VALUES (1), (2) ON CONFLICT(version) DO NOTHING;

@@ -12,3 +12,26 @@
   .print-sheet dd{margin:0;color:#173642;font-size:10pt}
   .print-sheet>p:last-child{margin-top:12mm;padding-top:5mm;border-top:1px solid #dce7e5;color:#607780;font-size:8pt;line-height:1.6}
 }
+/* Branded appointment confirmation for browser print. */
+@media print{
+  .appointment-paper{display:block!important;position:fixed;inset:0;width:100%;min-height:100%;padding:11mm 13mm;background:#fff;color:#18394e;font:9.5pt Arial,sans-serif}
+  .appointment-paper .paper-header{display:flex;align-items:center;justify-content:space-between;gap:10mm;padding-bottom:7mm;border-bottom:2px solid #087f82}
+  .appointment-paper .paper-brand{display:flex;align-items:center;gap:4mm}
+  .appointment-paper .paper-brand>span{display:grid;place-items:center;width:13mm;height:13mm;border-radius:3mm;background:#102f49;color:#fff;font:bold 16pt Georgia,serif}
+  .appointment-paper .paper-brand b,.appointment-paper .paper-brand small{display:block}
+  .appointment-paper .paper-brand b{font-size:12pt;letter-spacing:.06em}
+  .appointment-paper .paper-brand small{margin-top:2mm;color:#66817f;font-size:7pt;letter-spacing:.1em}
+  .appointment-paper .paper-header>p{color:#08777a;font-size:8pt;font-weight:bold;letter-spacing:.12em;text-align:right}
+  .appointment-paper .paper-status{margin:7mm 0 3mm;padding:4mm;border-radius:2mm;background:#e7f4ed;color:#17634f;font-weight:bold;font-size:10pt}
+  .appointment-paper .paper-intro{margin:0 0 5mm;color:#607784;font-size:8.5pt;line-height:1.5}
+  .appointment-paper .paper-reference{padding:4mm 5mm;background:#f0f5f7;border-radius:2mm}
+  .appointment-paper .paper-reference small,.appointment-paper .paper-reference b{display:block}
+  .appointment-paper .paper-reference small{color:#6b818d;font-size:7pt;letter-spacing:.1em}
+  .appointment-paper .paper-reference b{margin-top:2mm;font-size:12pt;letter-spacing:.04em}
+  .appointment-paper h4{margin:7mm 0 3mm;padding-bottom:2mm;border-bottom:1px solid #dce7eb;color:#17384d;font-size:10pt}
+  .appointment-paper dl{display:grid;grid-template-columns:38mm 1fr;gap:2.5mm 5mm;margin:0}
+  .appointment-paper dt{color:#6b818d;font-size:8pt;font-weight:bold}
+  .appointment-paper dd{margin:0;color:#18394e;font-size:9pt}
+  .appointment-paper h4+p{margin:0;color:#607784;font-size:8.5pt;line-height:1.6}
+  .appointment-paper footer{margin-top:8mm;padding-top:3mm;border-top:1px solid #dce7eb;color:#7b8e97;font-size:7pt;line-height:1.5}
+}

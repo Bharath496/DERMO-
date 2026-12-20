@@ -8,10 +8,12 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "admin:create": "node scripts/create-admin.js",
-    "test": "node --test"
+    "test": "node --test",
+    "setup:local": "node scripts/setup-local.js",
+    "test:integration": "node scripts/integration-smoke.js"
   },
   "engines": {
-    "node": "22.x"
+    "node": ">=22 <25"
   },
   "dependencies": {
     "connect-pg-simple": "10.0.0",
