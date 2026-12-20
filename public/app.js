@@ -412,13 +412,17 @@ async function downloadDocument() {
     a.href = url;
     a.download = `${lastBooking.appointment.reference}-appointment.pdf`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (e) {
     showError(e.message);
   }
 }
 async function submit() {
   clearError();
+  if (!config?.bookingEnabled) {
+    showError("Online booking is temporarily unavailable. Please call the clinic.");
+    return;
+  }
   const button = $("#submit-booking");
   button.disabled = true;
   button.textContent = "Sending request…";
@@ -486,10 +490,11 @@ async function init() {
     $("#contact-whatsapp").href =
       `https://wa.me/${wa.length === 10 ? `91${wa}` : wa}`;
     $(".doctor-name").textContent = config.doctor;
-    $(".doctor-role").textContent = `Dermatologist · ${config.experience}`;
-    $(".doctor-bio").textContent =
-      `Every skin story is different. Consult with ${config.doctor} to talk through your concerns and understand the options that may suit you. ${config.qualifications}`;
-    $(".doctor-facts span:first-child b").textContent = config.experience;
+    $(".doctor-role").textContent = "Dermatology clinician";
+    $(".doctor-experience").textContent = config.experience;
+    $(".doctor-bio").textContent = /pending verification/i.test(config.qualifications)
+      ? "Professional profile details will be published after the clinic verifies qualifications and registration information."
+      : config.qualifications;
     $("#weekday-hours").textContent = period(config.schedule, [1, 2, 3, 4, 5]);
     $("#weekend-hours").textContent = period(config.schedule, [0, 6]);
     const openDays = Object.keys(config.schedule).length;
@@ -497,6 +502,18 @@ async function init() {
       ? `OPEN<br><span>${openDays === 7 ? "7 DAYS" : `${openDays} DAYS`}</span>`
       : "CLINIC<br><span>CLOSED</span>";
     setupMap();
+    $("#booking-phone-link").textContent = readable;
+    const bookingDisabled = $("#booking-disabled");
+    bookingDisabled.hidden = config.bookingEnabled;
+    $(".wizard-top").hidden = !config.bookingEnabled;
+    $(".wizard-page").forEach((x) => (x.hidden = !config.bookingEnabled || Number(x.dataset.page) !== 1));
+    if (!config.bookingEnabled) {
+      $("#booking-readiness-list").innerHTML = (config.bookingReadiness || [])
+        .map((item) => `<li>${escapeHtml(item)}</li>`)
+        .join("");
+    } else {
+      showPage(1);
+    }
     $("#privacy-notice").textContent = config.privacyNotice;
     const retentionText = config.retentionDays
       ? `${config.retentionDays} days under the clinic's approved policy`
