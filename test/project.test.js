@@ -12,6 +12,7 @@ test("PostgreSQL schema contains persistent clinic tables and overlap protection
     assert.match(sql, new RegExp("CREATE TABLE IF NOT EXISTS " + table));
   }
   assert.match(sql, /appointments_active_slot_idx/);
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS "session"/);
   assert.match(sql, /REFERENCES appointments\(reference\) ON DELETE CASCADE/);
 });
 
@@ -19,6 +20,8 @@ test("server uses PostgreSQL and encrypts patient fields", () => {
   const server = read("server.js");
   assert.match(server, /new Pool\(/);
   assert.match(server, /aes-256-gcm/);
+  assert.match(server, /function dbRateLimit/);
+  assert.doesNotMatch(server, /express-rate-limit/);
   assert.match(server, /createHmac\("sha256"/);
   assert.doesNotMatch(server, /better-sqlite3|clinic\.sqlite/);
 });
