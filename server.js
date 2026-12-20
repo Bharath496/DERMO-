@@ -39,7 +39,7 @@ const defaults = {
   clinic_phone: "6369766926",
   whatsapp_phone: "6369766926",
   doctor_name: "Dr. Ramkumar",
-  doctor_experience_years: "15",
+  doctor_experience_years: "0",
   doctor_qualifications: "Qualifications and registration details pending verification.",
   slot_duration_minutes: "60",
   clinic_address: "725B, First Floor, SR Complex, above South Indian Bank, Avinashi Road, Coimbatore - 641018",
@@ -155,7 +155,11 @@ async function publicConfig() {
     name: "Ramkumar Dermo Clinic",
     specialty: "Dermatology and skin care",
     doctor: values.doctor_name || defaults.doctor_name,
-    experience: `${values.doctor_experience_years || defaults.doctor_experience_years} years of experience`,
+    experience: /pending verification/i.test(values.doctor_qualifications || "")
+      ? "Experience details pending verification"
+      : Number(values.doctor_experience_years) > 0
+        ? `${values.doctor_experience_years} years of experience`
+        : "Experience not specified",
     qualifications: values.doctor_qualifications || defaults.doctor_qualifications,
     phone: values.clinic_phone || defaults.clinic_phone,
     whatsapp: values.whatsapp_phone || defaults.whatsapp_phone,
