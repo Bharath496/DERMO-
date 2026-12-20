@@ -149,7 +149,7 @@ async function loadReadiness() {
       box.textContent = "";
       return;
     }
-    box.textContent = `ONLINE BOOKING IS OPEN. Clinic setup still to verify: ${c.bookingReadiness.join("; ")}.`;
+    box.textContent = `ONLINE BOOKING IS PAUSED until the clinic completes: ${c.bookingReadiness.join("; ")}.`;
     box.hidden = false;
   } catch (e) {
     message(e.message, true);
@@ -275,7 +275,7 @@ async function showReschedule(card, ref) {
   p.innerHTML =
     '<label class="form-label">New date<input class="form-control rs-date" type="date" min="' +
     localToday() +
-    '"></label><label class="form-label">Available time<select class="form-control rs-time"><option>Choose date first</option></select></label><button class="button rs-save" type="button">Save new time</button><button class="button button-quiet rs-cancel" type="button">Close</button><small>Rescheduling returns the booking to request review. Staff must contact the patient directly.</small>';
+    '"></label><label class="form-label">Available time<select class="form-control rs-time"><option>Choose date first</option></select></label><button class="button rs-save" type="button">Save new time</button><button class="button button-quiet rs-cancel" type="button">Close</button><small>The new time is reserved when saved. Staff must contact the patient directly; no automatic message is sent.</small>';
   card.append(p);
   const date = p.querySelector(".rs-date"),
     time = p.querySelector(".rs-time");
@@ -310,9 +310,7 @@ async function showReschedule(card, ref) {
           body: JSON.stringify({ day: date.value, start: time.value }),
         },
       );
-      message(
-        "Appointment rescheduled as a request. Contact the patient directly; no notification was sent.",
-      );
+      message("Appointment rescheduled. Contact the patient directly; no notification was sent.");
       await loadAppointments();
     } catch (e) {
       message(e.message, true);
