@@ -731,6 +731,7 @@ app.post("/api/maintenance/retention", asyncHandler(async (req, res) => {
   if (days < 30 || days > 3650) return res.json({ deleted: 0, message: "Retention cleanup is not configured." });
   const cutoff = dateAfter(istClock().day, -days);
   const result = await pool.query("DELETE FROM appointments WHERE day < $1", [cutoff]);
+  await pool.query("DELETE FROM api_rate_limits WHERE bucket_start < now() - interval '2 days'");
   res.json({ deleted: result.rowCount });
 }));
 
