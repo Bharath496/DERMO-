@@ -38,7 +38,7 @@ const DEFAULT_SERVICES = [
 const defaults = {
   clinic_phone: "6369766926",
   whatsapp_phone: "6369766926",
-  doctor_name: "Dr. Ramkumar",
+  doctor_name: "Clinic clinician",
   doctor_experience_years: "0",
   doctor_qualifications: "Qualifications and registration details pending verification.",
   slot_duration_minutes: "60",
