@@ -137,7 +137,7 @@ function showPage(n) {
   const changed = page !== n;
   page = n;
   clearError();
-  $(".wizard-page").forEach((x) => (x.hidden = Number(x.dataset.page) !== n));
+  $$(".wizard-page").forEach((x) => (x.hidden = Number(x.dataset.page) !== n));
   $(".progress-step").forEach((x) => {
     const k = Number(x.dataset.progress);
     x.classList.toggle("active", k === n);
