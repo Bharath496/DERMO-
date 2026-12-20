@@ -47,6 +47,7 @@ test("booking readiness requires explicit clinic verification and approvals", ()
   assert.match(server, /const retentionApproved = values\.retention_policy_approved === "true"/);
   assert.match(server, /if \(!retentionApproved\)/);
   assert.match(server, /body\.locationVerified === true/);
+  assert.match(server, /locationVerified && \(!latitude \|\| !longitude\)/);
   assert.match(server, /body\.doctorVerified === true/);
   assert.match(server, /body\.privacyNoticeApproved === true/);
   assert.match(server, /body\.retentionPolicyApproved === true/);
@@ -105,10 +106,12 @@ test("appointment confirmation includes patient, visit, arrival and document-sta
   assert.match(server, /Patient details/);
   assert.match(server, /Appointment date/);
   assert.match(server, /Appointment time · IST/);
+  assert.match(server, /Street address pending verification/);
   assert.match(server, /field\("Clinician", clinic\.doctor/);
   assert.match(server, /Before you arrive/);
   assert.match(server, /not a medical certificate or prescription/i);
   assert.match(read("public/app.js"), /PRIVATE ACCESS CODE/);
+  assert.match(read("public/app.js"), /Street address pending verification/);
 });
 
 test("patient website exposes accessible booking, lookup, and emergency guidance", () => {
