@@ -130,3 +130,15 @@ test("patient website exposes accessible booking, lookup, and emergency guidance
   assert.match(read("public/manage.html"), /id="lookup-form"/);
   assert.match(read("public/admin.html"), /id="login-form"/);
 });
+
+test("local Windows setup creates secrets without overwriting existing .env", () => {
+  const setup = read("scripts/setup-local.js");
+  const compose = read("docker-compose.yml");
+  const pkg = JSON.parse(read("package.json"));
+  assert.match(setup, /existsSync\(envPath\)/);
+  assert.match(setup, /flag: "wx"/);
+  assert.match(setup, /randomBytes\(32\)/);
+  assert.match(compose, /postgres:16-alpine/);
+  assert.match(compose, /pg_isready/);
+  assert.equal(pkg.scripts["setup:local"], "node scripts/setup-local.js");
+});
