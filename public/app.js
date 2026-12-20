@@ -413,6 +413,7 @@ function renderSuccess(data) {
       <h4>Your visit</h4>
       <dl>
         <dt>Consultation</dt><dd>${escapeHtml(a.service)}</dd>
+        <dt>Clinician</dt><dd>${escapeHtml(config.doctor || "Clinic clinician")}</dd>
         <dt>Appointment date</dt><dd>${escapeHtml(prettyDate(a.day))}</dd>
         <dt>Appointment time</dt><dd>${escapeHtml(prettyTime(a.start))} – ${escapeHtml(prettyTime(a.end))} IST</dd>
         <dt>Clinic contact</dt><dd>${escapeHtml(config.phone)}</dd>
