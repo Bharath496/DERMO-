@@ -1,14 +1,17 @@
 .print-sheet{display:none}
 @media print{
-  @page{size:A4;margin:14mm}
-  body *{visibility:hidden!important}
-  .print-sheet,.print-sheet *{visibility:visible!important}
-  .print-sheet{display:block!important;position:fixed;inset:0;width:100%;min-height:100%;padding:14mm;background:#fff;color:#173642;font:10.5pt Arial,sans-serif}
-  .print-sheet h2{margin:0 0 3mm;padding:0 0 5mm;border-bottom:2px solid #0d7777;color:#103d4a;font:bold 19pt Arial,sans-serif;letter-spacing:.04em}
-  .print-sheet>p:first-of-type{color:#63857c;font-size:8pt;letter-spacing:.12em}
-  .print-sheet h3{margin:10mm 0 5mm;padding:4mm;background:#e8f4ed;color:#17634f;font:bold 12pt Arial,sans-serif}
-  .print-sheet dl{display:grid;grid-template-columns:42mm 1fr;gap:4mm 7mm;margin:8mm 0}
-  .print-sheet dt{font-size:8pt;font-weight:bold;letter-spacing:.08em;color:#6d8588}
-  .print-sheet dd{margin:0;color:#173642;font-size:10pt}
-  .print-sheet>p:last-child{margin-top:12mm;padding-top:5mm;border-top:1px solid #dce7e5;color:#607780;font-size:8pt;line-height:1.6}
+ @page{size:A4;margin:13mm}
+ html,body{background:#fff!important}
+ body *{visibility:hidden!important}
+ .print-sheet,.print-sheet *{visibility:visible!important}
+ .print-sheet{display:block!important;position:fixed;inset:0;width:100%;min-height:100%;padding:9mm 10mm;background:#fff;color:#193c38;font:10pt/1.55 Arial,sans-serif;border:1px solid #dce5dc}
+ 
+ .print-sheet h2{margin:0;padding:0;color:#a17a4e;font:700 8pt Arial,sans-serif;letter-spacing:.2em}
+ .print-sheet>p:first-of-type{margin:3mm 0 10mm;color:#64776c;font-size:8pt;letter-spacing:.17em}
+ .print-sheet h3{margin:0 0 7mm;padding:5mm 6mm;background:#edf3ec;color:#176e65;border-left:4px solid #176e65;font:700 11pt Arial,sans-serif;letter-spacing:.06em}
+ .print-sheet dl{display:grid;grid-template-columns:39mm 1fr;gap:4mm 6mm;margin:0;padding:7mm 6mm;border:1px solid #e1e7df;background:#fffefa}
+ .print-sheet dt{font-size:8pt;font-weight:bold;letter-spacing:.1em;color:#718078;text-transform:uppercase}
+ .print-sheet dd{margin:0;color:#193c38;font-size:10pt;font-weight:600}
+ .print-sheet>p:last-child{margin-top:10mm;padding:5mm 0;border-top:1px solid #dce5dc;color:#60736b;font-size:8.5pt;line-height:1.7}
+ .print-sheet:after{content:"Please arrive 10 minutes before your appointment. Carry this document when you visit. For changes or assistance, contact the clinic directly.";display:block;margin-top:5mm;padding:5mm;background:#f4f5ef;color:#4c6259;font-size:8pt}
 }
