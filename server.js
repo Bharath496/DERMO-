@@ -329,7 +329,7 @@ function pdfBuffer(appointment, clinic) {
     const W = 595.28;
     const left = 42;
     const contentW = W - left * 2;
-    const phoneDigits = String(clinic.phone || "").replace(/\\D/g, "");
+    const phoneDigits = String(clinic.phone || "").replace(/\D/g, "");
     const phoneDisplay = phoneDigits.length === 10
       ? `+91 ${phoneDigits.slice(0,5)} ${phoneDigits.slice(5)}`
       : phoneDigits ? `+${phoneDigits}` : "Please contact the clinic";
