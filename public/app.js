@@ -134,15 +134,23 @@ function clearError() {
   });
 }
 function showPage(n) {
+  const changed = page !== n;
   page = n;
   clearError();
-  $$(".wizard-page").forEach((x) => (x.hidden = Number(x.dataset.page) !== n));
-  $$(".progress-step").forEach((x) => {
+  $(".wizard-page").forEach((x) => (x.hidden = Number(x.dataset.page) !== n));
+  $(".progress-step").forEach((x) => {
     const k = Number(x.dataset.progress);
     x.classList.toggle("active", k === n);
     x.classList.toggle("done", k < n);
+    if (k === n) x.setAttribute("aria-current", "step");
+    else x.removeAttribute("aria-current");
   });
   $(".wizard-progress").setAttribute("aria-label", `Step ${n} of 4`);
+  if (changed) {
+    const heading = document.querySelector(`.wizard-page[data-page="${n}"] .wizard-title h3`);
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus();
+  }
 }
 function renderServiceOptions() {
   serviceOptions.replaceChildren();
