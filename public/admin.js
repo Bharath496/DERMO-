@@ -396,6 +396,19 @@ function setupDoctorEditor() {
   card.innerHTML =
     '<h3>Doctor profile</h3><p>Use the full professional name and add credentials only after verifying them.</p><div class="settings-grid"><label class="form-label">Professional name<input class="form-control" id="setting-doctor-name" maxlength="100"></label><label class="form-label">Years of experience<input class="form-control" id="setting-experience" type="number" min="0" max="70"></label><label class="form-label field-wide">Qualifications and registration<textarea class="form-control" id="setting-qualifications" rows="3" maxlength="300"></textarea></label></div><label class="check-row"><input id="setting-doctor-verified" type="checkbox"><span>I confirm the clinician identity, qualifications and registration details have been checked against reliable records.</span></label>';
   const locationCard = $("#setting-address").closest(".admin-card");
+  const invalidateApprovalWhenEdited = [
+    ["#setting-doctor-name", "#setting-doctor-verified"],
+    ["#setting-experience", "#setting-doctor-verified"],
+    ["#setting-qualifications", "#setting-doctor-verified"],
+    ["#setting-address", "#setting-location-verified"],
+    ["#setting-latitude", "#setting-location-verified"],
+    ["#setting-longitude", "#setting-location-verified"],
+    ["#setting-privacy-notice", "#setting-privacy-approved"],
+    ["#setting-retention-days", "#setting-retention-approved"],
+  ];
+  invalidateApprovalWhenEdited.forEach(([field, approval]) => {
+    $(field).addEventListener("input", () => { $(approval).checked = false; });
+  });
   locationCard.parentElement.insertBefore(card, locationCard);
 }
 async function loadHolidays() {
