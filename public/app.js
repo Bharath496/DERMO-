@@ -522,7 +522,7 @@ async function init() {
     $("#contact-whatsapp").href =
       `https://wa.me/${wa.length === 10 ? `91${wa}` : wa}`;
     $(".doctor-name").textContent = config.doctor;
-    $(".doctor-role").textContent = "Dermatology clinician";
+    $(".doctor-role").textContent = config.doctorRole;
     $(".doctor-experience").textContent = config.experience;
     $(".doctor-bio").textContent = /pending verification/i.test(config.qualifications)
       ? "Professional profile details will be published after the clinic verifies qualifications and registration information."
