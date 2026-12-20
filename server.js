@@ -61,13 +61,19 @@ const defaults = {
   })
 };
 const ready = (async () => {
-  await pool.query(schema);
-  const entries = Object.entries(defaults);
-  for (const [key, value] of entries) {
-    await pool.query(
-      "INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO NOTHING",
-      [key, value]
-    );
+  const client = await pool.connect();
+  try {
+    await client.query("SELECT pg_advisory_lock(19012026)");
+    await client.query(schema);
+    for (const [key, value] of Object.entries(defaults)) {
+      await client.query(
+        "INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO NOTHING",
+        [key, value]
+      );
+    }
+  } finally {
+    await client.query("SELECT pg_advisory_unlock(19012026)").catch(() => {});
+    client.release();
   }
 })();
 
