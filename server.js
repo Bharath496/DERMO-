@@ -728,15 +728,15 @@ app.delete("/api/admin/blocked-slots", requireAdmin, requireCsrf, asyncHandler(a
   res.json({ ok: true });
 }));
 
-app.post("/api/maintenance/retention", asyncHandler(async (req, res) => {
+app.get("/api/maintenance/retention", asyncHandler(async (req, res) => {
   const secret = process.env.CRON_SECRET || "";
   if (!secret || !sameHash(req.get("authorization") || "", `Bearer ${secret}`)) return res.status(401).json({ error: "Unauthorized." });
+  await pool.query("DELETE FROM api_rate_limits WHERE bucket_start < now() - interval '2 days'");
   const days = Number(await setting("record_retention_days")) || 0;
-  if (days < 30 || days > 3650) return res.json({ deleted: 0, message: "Retention cleanup is not configured." });
+  if (days < 30 || days > 3650) return res.json({ deleted: 0, message: "Retention cleanup is not configured.", rateLimitBucketsPruned: true });
   const cutoff = dateAfter(istClock().day, -days);
   const result = await pool.query("DELETE FROM appointments WHERE day < $1", [cutoff]);
-  await pool.query("DELETE FROM api_rate_limits WHERE bucket_start < now() - interval '2 days'");
-  res.json({ deleted: result.rowCount });
+  res.json({ deleted: result.rowCount, rateLimitBucketsPruned: true });
 }));
 
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
