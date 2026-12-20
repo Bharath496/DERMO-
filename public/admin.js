@@ -93,6 +93,7 @@ async function login(event) {
   } catch (e) {
     $("#login-error").textContent = e.message;
     $("#login-error").hidden = false;
+    $("#login-error").focus();
   }
 }
 function showDashboard() {
