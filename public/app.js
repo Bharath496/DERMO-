@@ -549,6 +549,7 @@ async function init() {
   $("#submit-booking").addEventListener("click", submit);
   $$("[data-service]").forEach((a) =>
     a.addEventListener("click", () => {
+      if (!config?.bookingEnabled) return;
       const target = a.dataset.service;
       chosenService = config?.services.includes(target)
         ? target
