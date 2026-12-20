@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "admin:create": "node scripts/create-admin.js",
-    "test": "node --test"
+    "test": "node --test",
+    "setup:local": "node scripts/setup-local.js"
   },
   "engines": {
     "node": "22.x"
