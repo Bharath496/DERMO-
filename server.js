@@ -393,28 +393,29 @@ function pdfBuffer(appointment, clinic) {
 
     // Visit details.
     doc.fillColor("#17384d").font("Helvetica-Bold").fontSize(12).text("Your visit", left, 495);
-    doc.roundedRect(left, 516, contentW, 100, 10).fill("#eaf4f1");
+    doc.roundedRect(left, 516, contentW, 124, 10).fill("#eaf4f1");
     field("Consultation", appointment.service, left + 16, 533, contentW - 32);
-    field("Appointment date", formatDate(appointment.day), left + 16, 574, 235);
-    field("Appointment time · IST", `${formatTime(appointment.start)} – ${formatTime(appointment.end)}`, 310, 574, 225);
+    field("Clinician", clinic.doctor || "Clinic clinician", left + 16, 568, contentW - 32);
+    field("Appointment date", formatDate(appointment.day), left + 16, 605, 235);
+    field("Appointment time · IST", `${formatTime(appointment.start)} – ${formatTime(appointment.end)}`, 310, 605, 225);
 
     // Arrival guidance.
-    doc.fillColor("#17384d").font("Helvetica-Bold").fontSize(11).text("Before you arrive", left, 647);
+    doc.fillColor("#17384d").font("Helvetica-Bold").fontSize(11).text("Before you arrive", left, 660);
     doc.fillColor("#5d7280").font("Helvetica").fontSize(8.5)
-      .text("Please plan to arrive around 10 minutes before your scheduled time. Bring this confirmation and any previous prescriptions or reports you would like to discuss. If you need to change or cancel your visit, contact the clinic using the number above.", left, 666, { width: contentW, lineGap: 3 });
-    doc.roundedRect(left, 722, contentW, 40, 8).fill(status.fill);
+      .text("Please plan to arrive around 10 minutes before your scheduled time. Bring this confirmation and any previous prescriptions or reports you would like to discuss. If you need to change or cancel your visit, contact the clinic using the number above.", left, 679, { width: contentW, lineGap: 3 });
+    doc.roundedRect(left, 735, contentW, 40, 8).fill(status.fill);
     doc.fillColor(status.ink).font("Helvetica-Bold").fontSize(8.5)
-      .text(status.label, left + 12, 730, { width: contentW - 24 });
+      .text(status.label, left + 12, 743, { width: contentW - 24 });
     doc.fillColor("#526a75").font("Helvetica").fontSize(7.5)
-      .text(status.note, left + 12, 744, { width: contentW - 24 });
+      .text(status.note, left + 12, 757, { width: contentW - 24 });
 
-    doc.moveTo(left, 782).lineTo(W - left, 782).strokeColor("#dce7eb").stroke();
+    doc.moveTo(left, 789).lineTo(W - left, 789).strokeColor("#dce7eb").stroke();
     const generated = new Intl.DateTimeFormat("en-IN", {
       day: "numeric", month: "short", year: "numeric",
       hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata"
     }).format(new Date());
     doc.fillColor("#7b8e97").font("Helvetica").fontSize(7)
-      .text(`Generated ${generated} IST  ·  Digital appointment record  ·  Not a medical certificate or prescription`, left, 793, { width: contentW, align: "center" });
+      .text(`Generated ${generated} IST  ·  Digital appointment record  ·  Not a medical certificate or prescription`, left, 800, { width: contentW, align: "center" });
     doc.end();
   });
 }
