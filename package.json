@@ -26,5 +26,8 @@
   },
   "devDependencies": {
     "playwright": "^1.66.1"
+  },
+  "allowScripts": {
+    "better-sqlite3": true
   }
 }
