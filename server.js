@@ -412,7 +412,7 @@ app.use((req, res, next) => ready.then(() => next()).catch(next));
 app.use(session({
   name: "rdc.sid",
   secret: SESSION_SECRET,
-  store: new PgSession({ pool, tableName: "session", createTableIfMissing: true, pruneSessionInterval: 15 }),
+  store: new PgSession({ pool, tableName: "session", createTableIfMissing: true }),
   resave: false,
   saveUninitialized: false,
   cookie: {
@@ -740,6 +740,7 @@ app.get("/api/maintenance/retention", asyncHandler(async (req, res) => {
   const secret = process.env.CRON_SECRET || "";
   if (!secret || !sameHash(req.get("authorization") || "", `Bearer ${secret}`)) return res.status(401).json({ error: "Unauthorized." });
   await pool.query("DELETE FROM api_rate_limits WHERE bucket_start < now() - interval '2 days'");
+  await pool.query("DELETE FROM session WHERE expire < now()");
   const days = Number(await setting("record_retention_days")) || 0;
   if (days < 30 || days > 3650) return res.json({ deleted: 0, message: "Retention cleanup is not configured.", rateLimitBucketsPruned: true });
   const cutoff = dateAfter(istClock().day, -days);
