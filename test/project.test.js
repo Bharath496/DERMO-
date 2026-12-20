@@ -88,6 +88,7 @@ test("patient-first redesign is loaded across public, lookup and staff pages", (
   const lookup = read("public/manage.html");
   const admin = read("public/admin.html");
   assert.match(home, /refresh\.css/);
+  assert.match(home, /href="\/manage"/);
   assert.match(lookup, /refresh\.css/);
   assert.match(admin, /refresh\.css/);
   assert.match(admin, /admin-refresh\.css/);
