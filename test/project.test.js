@@ -41,7 +41,7 @@ test("patient website exposes accessible booking, lookup, and emergency guidance
   }
   assert.match(html, /Skip to main content/);
   assert.match(html, /id="wizard-error" class="alert alert-error" role="alert" tabindex="-1"/);
-  assert.match(read("public/app.js"), /function showError\\(message, fieldId\\)/);
+  assert.ok(read("public/app.js").includes("function showError(message, fieldId)"));
   assert.match(read("public/app.js"), /aria-describedby/);
   const app = read("public/app.js");
   assert.ok(app.includes('$$(".wizard-page").forEach'));
