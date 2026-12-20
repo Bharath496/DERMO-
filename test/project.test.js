@@ -40,9 +40,12 @@ test("booking readiness requires explicit clinic verification and approvals", ()
   assert.match(server, /doctor_verified: "false"/);
   assert.match(server, /privacy_notice_approved: "false"/);
   assert.match(server, /retention_policy_approved: "false"/);
-  assert.match(server, /values\.doctor_verified !== "true"/);
-  assert.match(server, /values\.privacy_notice_approved !== "true"/);
-  assert.match(server, /values\.retention_policy_approved !== "true"/);
+  assert.match(server, /const doctorVerified = values\.doctor_verified === "true"/);
+  assert.match(server, /if \(!doctorVerified\)/);
+  assert.match(server, /const privacyApproved = values\.privacy_notice_approved === "true"/);
+  assert.match(server, /if \(!privacyApproved\)/);
+  assert.match(server, /const retentionApproved = values\.retention_policy_approved === "true"/);
+  assert.match(server, /if \(!retentionApproved\)/);
   assert.match(server, /body\.locationVerified === true/);
   assert.match(server, /body\.doctorVerified === true/);
   assert.match(server, /body\.privacyNoticeApproved === true/);
