@@ -740,7 +740,7 @@ app.get("/api/maintenance/retention", asyncHandler(async (req, res) => {
   const secret = process.env.CRON_SECRET || "";
   if (!secret || !sameHash(req.get("authorization") || "", `Bearer ${secret}`)) return res.status(401).json({ error: "Unauthorized." });
   await pool.query("DELETE FROM api_rate_limits WHERE bucket_start < now() - interval '2 days'");
-  await pool.query("DELETE FROM "session" WHERE expire < now()");
+  await pool.query('DELETE FROM "session" WHERE expire < now()');
   const days = Number(await setting("record_retention_days")) || 0;
   if (days < 30 || days > 3650) return res.json({ deleted: 0, message: "Retention cleanup is not configured.", rateLimitBucketsPruned: true });
   const cutoff = dateAfter(istClock().day, -days);
