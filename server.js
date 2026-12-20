@@ -155,33 +155,37 @@ async function serviceList() {
 async function publicConfig() {
   const values = await allSettings();
   const retentionDays = Number(values.record_retention_days) || 0;
+  const locationVerified = Boolean(String(values.clinic_address || "").trim()) && values.location_status === "verified";
+  const doctorVerified = values.doctor_verified === "true" && !/pending verification/i.test(values.doctor_qualifications || "");
+  const privacyApproved = values.privacy_notice_approved === "true" && String(values.privacy_notice || "").trim().length >= 100;
+  const retentionApproved = values.retention_policy_approved === "true" && retentionDays >= 30 && retentionDays <= 3650;
   const readiness = [];
-  if (!String(values.clinic_address || "").trim() || values.location_status !== "verified") readiness.push("Confirm the clinic address and map pin.");
-  if (values.doctor_verified !== "true" || /pending verification/i.test(values.doctor_qualifications || "")) readiness.push("Verify the doctor's qualifications and registration details.");
-  if (values.privacy_notice_approved !== "true" || String(values.privacy_notice || "").trim().length < 100) readiness.push("Add and explicitly approve the patient privacy notice.");
-  if (values.retention_policy_approved !== "true" || retentionDays < 30 || retentionDays > 3650) readiness.push("Set and explicitly approve the clinic patient-record retention period (30–3,650 days).");
+  if (!locationVerified) readiness.push("Confirm the clinic address and map pin.");
+  if (!doctorVerified) readiness.push("Verify the doctor's qualifications and registration details.");
+  if (!privacyApproved) readiness.push("Add and explicitly approve the patient privacy notice.");
+  if (!retentionApproved) readiness.push("Set and explicitly approve the clinic patient-record retention period (30–3,650 days).");
   return {
     name: "Ramkumar Dermo Clinic",
     specialty: "Dermatology and skin care",
-    doctor: values.doctor_name || defaults.doctor_name,
-    experience: /pending verification/i.test(values.doctor_qualifications || "")
+    doctor: doctorVerified ? (values.doctor_name || defaults.doctor_name) : "Clinic clinician",
+    experience: !doctorVerified
       ? "Experience details pending verification"
       : Number(values.doctor_experience_years) > 0
         ? `${values.doctor_experience_years} years of experience`
         : "Experience not specified",
-    qualifications: values.doctor_qualifications || defaults.doctor_qualifications,
+    qualifications: doctorVerified ? values.doctor_qualifications : defaults.doctor_qualifications,
     phone: values.clinic_phone || defaults.clinic_phone,
     whatsapp: values.whatsapp_phone || defaults.whatsapp_phone,
-    address: values.clinic_address || "",
-    locationStatus: values.location_status || "pending",
+    address: locationVerified ? values.clinic_address : "",
+    locationStatus: locationVerified ? "verified" : "pending",
     locationNote: values.location_note || "",
-    latitude: Number(values.location_latitude) || null,
-    longitude: Number(values.location_longitude) || null,
+    latitude: locationVerified ? (Number(values.location_latitude) || null) : null,
+    longitude: locationVerified ? (Number(values.location_longitude) || null) : null,
     schedule: JSON.parse(values.schedule_json || defaults.schedule_json),
     duration: Number(values.slot_duration_minutes) || 60,
     services: JSON.parse(values.services_json || defaults.services_json),
-    privacyNotice: values.privacy_notice || "The clinic has not yet published its approved privacy notice. Online appointment booking is temporarily unavailable.",
-    retentionDays,
+    privacyNotice: privacyApproved ? values.privacy_notice : "The clinic has not yet published its approved privacy notice. Online appointment booking is temporarily unavailable.",
+    retentionDays: retentionApproved ? retentionDays : 0,
     bookingEnabled: readiness.length === 0,
     bookingReadiness: readiness,
     notificationsConfigured: false
