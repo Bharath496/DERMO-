@@ -7,7 +7,7 @@ Patient-facing dermatology clinic website with appointment booking, secure patie
 - **Web and API:** Express on Vercel Node.js Functions.
 - **Database:** Neon PostgreSQL. Appointment records are stored in PostgreSQL, not on the serverless filesystem.
 - **Sessions:** PostgreSQL-backed sessions using `connect-pg-simple`.
-- **Patient data:** Name, phone, email, age, free-text note, service label, and staff notes are encrypted with AES-256-GCM before storage. Search uses keyed HMAC indexes.
+- **Patient data:** Name, phone, email, age, free-text note, service label, and staff notes are encrypted with AES-256-GCM before storage. Search uses keyed HMAC indexes. Each booking also stores the SHA-256 digest of the exact privacy notice shown at consent time and a consent timestamp.
 - **Documents:** PDFKit generates an appointment record after a successful booking or authenticated lookup.
 
 The legacy SQLite/Docker deployment files were removed from this branch. The existing Neon `appointment_requests` table is preserved; the new application creates its own `appointments`, `admins`, `settings`, `holidays`, `blocked_slots`, and audit tables without deleting existing records.
@@ -26,9 +26,9 @@ Use Node.js 22.13 or newer.
 
 Do not commit `.env` or share secret values.
 
-## Vercel deployment
+## Deployment and free-tier constraints
 
-The project is linked to the GitHub repository `Bharath496/DERMO-`. Pushes to the production branch deploy the live site; other branches create previews.
+The repository includes Vercel configuration for the existing deployment. **Do not use Vercel Hobby to operate the clinic website as a commercial clinic service:** Vercel's current Hobby terms limit that plan to personal or non-commercial use. Confirm that the deployment is on a plan permitted for the clinic, or migrate to a provider whose current free terms explicitly allow the intended commercial use. Never assume a free tier is suitable for patient records just because it can host the code.
 
 Configure these environment variables in Vercel:
 
@@ -53,11 +53,13 @@ Set the variables for Production and Preview. Use a separate Neon branch for Pre
 
 ## Booking readiness
 
-Online booking remains disabled until the clinic has configured:
+Online booking remains disabled until an authorised clinic administrator explicitly confirms all of the following in the staff dashboard:
 - verified clinic premises and map details;
 - verified clinician qualifications and registration details;
-- an approved patient privacy notice;
+- an approved patient privacy notice (the exact notice digest and consent timestamp are stored with each booking);
 - a clinic-approved retention period from 30 to 3,650 days.
+
+Entering text alone does not mark these items as approved. The administrator must tick each relevant confirmation control. These controls record the clinic's attestation; they do not independently verify credentials or premises.
 
 The staff dashboard displays the outstanding setup items. Do not enter invented credentials, legal text, or retention periods. Email and WhatsApp notifications are not implemented; the interface tells patients that no notification was sent.
 
@@ -70,8 +72,8 @@ The staff dashboard displays the outstanding setup items. Do not enter invented 
 - The patient journey includes persistent field labels, keyboard focus handling, step announcements, field-linked error summaries, visible focus indicators, and reduced-motion support. This is design work toward WCAG 2.2 AA, not a formal accessibility certification.
 - The clinic must approve the privacy notice, consent wording, retention schedule, and patient-data handling before accepting real patient information. India's DPDP Act and 2025 Rules are relevant to this processing.
 - A daily Vercel Cron endpoint runs the configured retention cleanup. A retention value of `0` disables deletion.
-- Vercel and Neon free tiers do not provide a contractual 100% uptime guarantee. Service availability is subject to provider limits and incidents. For a production clinic, configure monitoring and a tested backup/restore process before storing real patient information.
+- Free database plans may have usage caps, pause rules, and limited or absent managed backups. Prisma Postgres Free currently has no daily automatic backups and its HIPAA support is not included on the Free plan; review the provider terms, backup policy, data region, and privacy obligations before using it. Keep a separate encrypted backup and test restore before storing real patient information. A free plan is not a substitute for an appropriate clinic data-processing agreement, compliance review, or operational support.
 
 ## Tests
 
-`npm test` runs repository-level checks for the PostgreSQL schema, API architecture, and required patient-facing routes. A deployed smoke test must still verify the live health endpoint, a synthetic booking, patient lookup, PDF download, staff sign-in, and persistence after a redeploy.
+`npm test` runs repository-level checks for the PostgreSQL schema, API architecture, and required patient-facing routes. A deployed smoke test must still verify the live health endpoint, a synthetic booking, patient lookup, PDF download, staff sign-in, and persistence after a redeploy. The GitHub Actions source checks are not a production smoke test or a security audit.
