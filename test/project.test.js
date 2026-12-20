@@ -105,6 +105,7 @@ test("appointment confirmation includes patient, visit, arrival and document-sta
   assert.match(server, /Patient details/);
   assert.match(server, /Appointment date/);
   assert.match(server, /Appointment time · IST/);
+  assert.match(server, /field\("Clinician", clinic\.doctor/);
   assert.match(server, /Before you arrive/);
   assert.match(server, /not a medical certificate or prescription/i);
   assert.match(read("public/app.js"), /PRIVATE ACCESS CODE/);
