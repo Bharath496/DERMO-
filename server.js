@@ -382,7 +382,7 @@ app.use(helmet({
       scriptSrc: ["'self'"],
       styleSrc: ["'self'"],
       fontSrc: ["'self'", "data:"],
-      imgSrc: ["'self'", "data:"],
+      imgSrc: ["'self'", "data:", "https://images.unsplash.com"],
       connectSrc: ["'self'"],
       frameSrc: ["'self'", "https://www.google.com"],
       objectSrc: ["'none'"],
