@@ -96,14 +96,42 @@ async function request(url, options = {}) {
   }
   return type.includes("json") ? r.json() : r;
 }
-function showError(message) {
-  errorBox.textContent = message;
+function showError(message, fieldId) {
+  clearError();
+  const heading = document.createElement("h4");
+  heading.textContent = "There is a problem";
+  const detail = document.createElement("p");
+  detail.textContent = message;
+  errorBox.append(heading, detail);
+  if (fieldId) {
+    const target = document.getElementById(fieldId);
+    if (target) {
+      const fieldError = document.createElement("p");
+      fieldError.className = "field-error";
+      fieldError.id = fieldId + "-error";
+      fieldError.textContent = message;
+      target.insertAdjacentElement("afterend", fieldError);
+      target.setAttribute("aria-invalid", "true");
+      target.setAttribute("aria-describedby", fieldError.id);
+      const link = document.createElement("a");
+      link.href = "#" + fieldId;
+      link.textContent = "Go to the answer that needs attention";
+      link.addEventListener("click", () => target.focus());
+      errorBox.append(link);
+    }
+  }
   errorBox.hidden = false;
+  errorBox.focus();
   errorBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 function clearError() {
   errorBox.hidden = true;
-  errorBox.textContent = "";
+  errorBox.replaceChildren();
+  document.querySelectorAll(".field-error").forEach((node) => node.remove());
+  document.querySelectorAll("[aria-invalid='true']").forEach((node) => {
+    node.removeAttribute("aria-invalid");
+    node.removeAttribute("aria-describedby");
+  });
 }
 function showPage(n) {
   page = n;
@@ -316,27 +344,23 @@ function validateDetails() {
     email = $("#patient-email"),
     age = $("#patient-age");
   if (name.value.trim().length < 2) {
-    name.focus();
-    showError("Please enter your full name.");
+    showError("Please enter your full name.", "patient-name");
     return false;
   }
   if (!/^[6-9]\d{9}$/.test(phone.value.replace(/\s/g, ""))) {
-    phone.focus();
-    showError("Please enter a valid 10-digit Indian mobile number.");
+    showError("Please enter a valid 10-digit Indian mobile number.", "patient-phone");
     return false;
   }
   if (email.value && !email.checkValidity()) {
-    email.focus();
-    showError("Please check your email address.");
+    showError("Please check your email address.", "patient-email");
     return false;
   }
   if (!age.value || Number(age.value) < 1 || Number(age.value) > 120) {
-    age.focus();
-    showError("Please enter an age from 1 to 120.");
+    showError("Please enter an age from 1 to 120.", "patient-age");
     return false;
   }
   if (!$("#privacy-consent").checked || !$("#terms-consent").checked) {
-    showError("Please accept both the privacy notice and booking terms.");
+    showError("Please accept both the privacy notice and booking terms.", !$("#privacy-consent").checked ? "privacy-consent" : "terms-consent");
     return false;
   }
   return true;
@@ -534,9 +558,9 @@ async function init() {
       clearError();
       const n = Number(b.dataset.next);
       if (page === 1 && !chosenService)
-        return showError("Choose a consultation type to continue.");
+        return showError("Choose a consultation type to continue.", "service-options");
       if (page === 2 && (!chosenStart || !dateInput.value))
-        return showError("Choose a date and an available time.");
+        return showError(!dateInput.value ? "Choose an appointment date." : "Choose an available appointment time.", !dateInput.value ? "booking-date" : "slot-options");
       if (page === 3 && !validateDetails()) return;
       if (n === 2) loadSlots();
       if (n === 4) review();
