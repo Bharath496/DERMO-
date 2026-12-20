@@ -60,6 +60,13 @@ CREATE INDEX IF NOT EXISTS appointments_status_idx ON appointments(status);
 CREATE INDEX IF NOT EXISTS appointments_name_index_idx ON appointments(patient_name_index);
 CREATE INDEX IF NOT EXISTS appointments_phone_index_idx ON appointments(phone_index);
 CREATE INDEX IF NOT EXISTS appointments_service_index_idx ON appointments(service_index);
+CREATE TABLE IF NOT EXISTS api_rate_limits (
+  key_hash char(64) NOT NULL,
+  bucket_start timestamptz NOT NULL,
+  hits integer NOT NULL DEFAULT 0,
+  PRIMARY KEY(key_hash, bucket_start)
+);
+CREATE INDEX IF NOT EXISTS api_rate_limits_bucket_idx ON api_rate_limits(bucket_start);
 CREATE TABLE IF NOT EXISTS appointment_events (
   id bigserial PRIMARY KEY,
   reference varchar(40) NOT NULL REFERENCES appointments(reference) ON DELETE CASCADE,
