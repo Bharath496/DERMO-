@@ -154,7 +154,9 @@ async function main() {
       terms: true
     })
   });
-  assert.equal(bookingResponse.status, 201, "Booking failed: " + await bookingResponse.text());
+  if (bookingResponse.status !== 201) {
+    throw new Error("Booking failed with HTTP " + bookingResponse.status + ": " + await bookingResponse.text());
+  }
   const booking = await bookingResponse.json();
   assert.match(booking.appointment.reference, /^RDC-\d{6}-[A-F0-9]{16}$/);
   assert.equal(booking.appointment.status, "CONFIRMED");
@@ -201,7 +203,9 @@ async function main() {
     headers: { "Content-Type": "application/json", Cookie: csrfCookie, "x-csrf-token": csrf },
     body: JSON.stringify({ email: "integration-admin@example.test", password: adminPassword })
   });
-  assert.equal(loginResponse.status, 200, "Admin login failed: " + await loginResponse.text());
+  if (loginResponse.status !== 200) {
+    throw new Error("Admin login failed with HTTP " + loginResponse.status + ": " + await loginResponse.text());
+  }
   const login = await loginResponse.json();
   const adminCookie = cookieFrom(loginResponse);
   assert.equal(login.email, "integration-admin@example.test");
@@ -219,7 +223,9 @@ async function main() {
     headers: { "Content-Type": "application/json", Cookie: adminCookie, "x-csrf-token": login.csrf },
     body: JSON.stringify({ status: "CANCELLED", note: "Automated test cleanup." })
   });
-  assert.equal(cancelResponse.status, 200, "Staff cancellation failed: " + await cancelResponse.text());
+  if (cancelResponse.status !== 200) {
+    throw new Error("Staff cancellation failed with HTTP " + cancelResponse.status + ": " + await cancelResponse.text());
+  }
 
   const finalLookupResponse = await request("/api/patient/lookup", {
     method: "POST",
