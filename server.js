@@ -366,7 +366,7 @@ function pdfBuffer(appointment, clinic) {
       .text("DERMATOLOGY CARE  /  PATIENT APPOINTMENT SERVICES", 105, 60, { width: 420 });
     doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(23).text("Appointment confirmation", left, 98);
     doc.fillColor("#d0e4e2").font("Helvetica").fontSize(8.5)
-      .text(clinic.address || "Coimbatore, Tamil Nadu", left, 130, { width: 360 });
+      .text(clinic.address || "Street address pending verification · Coimbatore, Tamil Nadu", left, 130, { width: 360 });
     doc.fillColor("#d0e4e2").font("Helvetica").fontSize(8.5)
       .text(phoneDisplay, 420, 130, { width: 130, align: "right" });
 
@@ -720,6 +720,7 @@ app.put("/api/admin/settings", requireAdmin, requireCsrf, asyncHandler(async (re
   const latitude = String(body.latitude ?? await setting("location_latitude")).trim();
   const longitude = String(body.longitude ?? await setting("location_longitude")).trim();
   if ((latitude && !Number.isFinite(Number(latitude))) || (longitude && !Number.isFinite(Number(longitude))) || Boolean(latitude) !== Boolean(longitude) || (latitude && (Math.abs(Number(latitude)) > 90 || Math.abs(Number(longitude)) > 180))) return res.status(400).json({ error: "Enter a valid latitude and longitude together, or leave both blank." });
+  if (locationVerified && (!latitude || !longitude)) return res.status(400).json({ error: "Add and verify both map coordinates before confirming the clinic location." });
   const privacyNotice = String(body.privacyNotice || "").trim();
   const retentionDays = Number(body.retentionDays);
   const privacyNoticeApproved = body.privacyNoticeApproved === true && privacyNotice.length >= 100;
