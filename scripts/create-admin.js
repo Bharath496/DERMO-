@@ -1,5 +1,7 @@
 "use strict";
 const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 const { Pool } = require("pg");
 require("dotenv").config();
 const email = String(process.argv[2] || "").trim().toLowerCase();
@@ -31,6 +33,7 @@ function readPassword() {
 }
 (async () => {
   try {
+    await pool.query(fs.readFileSync(path.join(__dirname, "..", "db", "schema.sql"), "utf8"));
     const password = await readPassword();
     if (password.length < 12 || password.length > 200) throw new Error("Use a password between 12 and 200 characters.");
     const salt = crypto.randomBytes(16);
