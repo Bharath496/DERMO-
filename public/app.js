@@ -66,7 +66,7 @@ function refreshClinicStatus(schedule) {
     .then((data) => {
       if (!label.isConnected) return;
       if (data?.holiday) { label.textContent = "Closed today"; return; }
-      if (time >= hours.open && time < hours.close) label.textContent = "Clinic hours now";
+      if (time >= hours.open && time < hours.close) label.textContent = "Within listed clinic hours";
       else if (time < hours.open) label.textContent = "Opens at " + prettyTime(hours.open);
       else label.textContent = "Closed for today";
     });
@@ -556,8 +556,8 @@ async function init() {
     $("#weekend-hours").textContent = period(config.schedule, [0, 6]);
     const openDays = Object.keys(config.schedule).length;
     $("#hours-seal").innerHTML = openDays
-      ? `OPEN<br><span>${openDays === 7 ? "7 DAYS" : `${openDays} DAYS`}</span>`
-      : "CLINIC<br><span>CLOSED</span>";
+      ? `SCHEDULE<br><span>${openDays === 7 ? "7 DAYS" : `${openDays} DAYS`}</span>`
+      : "VISITS<br><span>BY CALL</span>";
     setupMap();
     $("#booking-phone-link").textContent = readable;
     const bookingDisabled = $("#booking-disabled");
