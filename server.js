@@ -78,7 +78,7 @@ function encryptField(value) {
   const nonce = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv("aes-256-gcm", ENC_KEY, nonce);
   const encrypted = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
-  return \`v1:\${nonce.toString("hex")}:\${cipher.getAuthTag().toString("hex")}:\${encrypted.toString("base64")}\`;
+  return `v1:${nonce.toString("hex")}:${cipher.getAuthTag().toString("hex")}:${encrypted.toString("base64")}`;
 }
 function decryptField(value) {
   if (value === null || value === undefined || value === "") return "";
@@ -94,7 +94,7 @@ function decryptField(value) {
 }
 function searchIndex(value) {
   return crypto.createHmac("sha256", INDEX_KEY)
-    .update(String(value || "").normalize("NFKC").trim().toLocaleLowerCase("en-IN").replace(/\\s+/g, " "))
+    .update(String(value || "").normalize("NFKC").trim().toLocaleLowerCase("en-IN").replace(/\s+/g, " "))
     .digest("hex");
 }
 function hashAccess(value) {
@@ -107,7 +107,7 @@ function sameHash(a, b) {
 }
 function validDate(value) {
   return typeof value === "string" &&
-    /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     !Number.isNaN(Date.parse(value + "T00:00:00Z")) &&
     new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
 }
@@ -116,7 +116,7 @@ function toMinutes(value) {
   return h * 60 + m;
 }
 function hm(value) {
-  return \`\${String(Math.floor(value / 60)).padStart(2, "0")}:\${String(value % 60).padStart(2, "0")}\`;
+  return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
 }
 function istClock() {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -124,7 +124,7 @@ function istClock() {
     day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
   }).formatToParts(new Date());
   const value = Object.fromEntries(parts.map(x => [x.type, x.value]));
-  return { day: \`\${value.year}-\${value.month}-\${value.day}\`, minute: Number(value.hour) * 60 + Number(value.minute) };
+  return { day: `${value.year}-${value.month}-${value.day}`, minute: Number(value.hour) * 60 + Number(value.minute) };
 }
 function dateAfter(day, count) {
   const date = new Date(day + "T00:00:00Z");
@@ -156,7 +156,7 @@ async function publicConfig() {
     name: "Ramkumar Dermo Clinic",
     specialty: "Dermatology and skin care",
     doctor: values.doctor_name || defaults.doctor_name,
-    experience: \`\${values.doctor_experience_years || defaults.doctor_experience_years} years of experience\`,
+    experience: `${values.doctor_experience_years || defaults.doctor_experience_years} years of experience`,
     qualifications: values.doctor_qualifications || defaults.doctor_qualifications,
     phone: values.clinic_phone || defaults.clinic_phone,
     whatsapp: values.whatsapp_phone || defaults.whatsapp_phone,
@@ -178,7 +178,7 @@ async function publicConfig() {
 async function generateSlots(day, duration, schedule) {
   if (!validDate(day) || duration < 15 || duration > 240) return [];
   const plan = schedule[new Date(day + "T00:00:00Z").getUTCDay()];
-  if (!plan || !/^\\d\\d:\\d\\d$/.test(plan.open) || !/^\\d\\d:\\d\\d$/.test(plan.close)) return [];
+  if (!plan || !/^\d\d:\d\d$/.test(plan.open) || !/^\d\d:\d\d$/.test(plan.close)) return [];
   const open = toMinutes(plan.open), close = toMinutes(plan.close);
   if (open >= close) return [];
   const now = istClock(), min = day === now.day ? now.minute : -1;
@@ -216,7 +216,7 @@ function requireAdmin(req, res, next) {
   next();
 }
 function newReference() {
-  return \`RDC-\${istClock().day.slice(2).replaceAll("-", "")}-\${crypto.randomBytes(8).toString("hex").toUpperCase()}\`;
+  return `RDC-${istClock().day.slice(2).replaceAll("-", "")}-${crypto.randomBytes(8).toString("hex").toUpperCase()}`;
 }
 async function audit(client, reference, actor, action, details = "") {
   await client.query(
@@ -281,7 +281,7 @@ function pdfBuffer(appointment, clinic) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: "A4", margin: 46,
-      info: { Title: \`Appointment \${appointment.reference}\`, Author: clinic.name }
+      info: { Title: `Appointment ${appointment.reference}`, Author: clinic.name }
     });
     const chunks = [];
     doc.on("data", chunk => chunks.push(chunk));
@@ -304,7 +304,7 @@ function pdfBuffer(appointment, clinic) {
     doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(18).text(clinic.name.toUpperCase(), 110, 36, { width: 390 });
     doc.fillColor("#c4e5dd").font("Helvetica").fontSize(9).text("DERMATOLOGY · APPOINTMENT RECORD", 110, 63);
     doc.fillColor("#f4fbf8").font("Helvetica").fontSize(9).text(clinic.address || "Coimbatore", 46, 108, { width: 470, lineGap: 2 });
-    doc.fillColor("#d8eee8").font("Helvetica").fontSize(9).text(\`Clinic contact  +91 \${clinic.phone}\`, 46, 145);
+    doc.fillColor("#d8eee8").font("Helvetica").fontSize(9).text(`Clinic contact  +91 ${clinic.phone}`, 46, 145);
 
     doc.fillColor("#153d4a").font("Helvetica-Bold").fontSize(20).text("Appointment details", 46, 207);
     doc.fillColor("#71858b").font("Helvetica").fontSize(9).text("Keep this document for your records. Your appointment status is shown below.", 46, 234);
@@ -323,7 +323,7 @@ function pdfBuffer(appointment, clinic) {
     drawField(46, 466, "Consultation", appointment.service, 490);
     doc.roundedRect(46, 520, 503, 82, 8).fill("#eaf5f1");
     drawField(63, 539, "Appointment date", formatDate(appointment.day), 225);
-    drawField(318, 539, "Appointment time (IST)", \`\${formatTime(appointment.start)} – \${formatTime(appointment.end)}\`, 210);
+    drawField(318, 539, "Appointment time (IST)", `${formatTime(appointment.start)} – ${formatTime(appointment.end)}`, 210);
     doc.moveTo(297, 536).lineTo(297, 586).strokeColor("#c8e0d8").stroke();
 
     doc.fillColor("#173f4b").font("Helvetica-Bold").fontSize(10).text("Before you arrive", 46, 628);
@@ -348,7 +348,7 @@ async function sendPdf(row, res, next) {
     const buffer = await pdfBuffer(appointment, clinic);
     res.set({
       "Content-Type": "application/pdf",
-      "Content-Disposition": \`attachment; filename="\${row.reference}-appointment.pdf"\`,
+      "Content-Disposition": `attachment; filename="${row.reference}-appointment.pdf"`,
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff"
     });
@@ -421,7 +421,7 @@ app.post("/api/appointments", requireCsrf, asyncHandler(async (req, res) => {
   if (!config.bookingEnabled) return res.status(503).json({ error: "Online booking is temporarily unavailable while the clinic completes its required setup. Please call the clinic." });
   const body = req.body || {};
   const name = String(body.name || "").trim();
-  const phone = String(body.phone || "").replace(/\\s+/g, "");
+  const phone = String(body.phone || "").replace(/\s+/g, "");
   const email = String(body.email || "").trim();
   const service = String(body.service || "");
   const day = String(body.day || "");
@@ -429,8 +429,8 @@ app.post("/api/appointments", requireCsrf, asyncHandler(async (req, res) => {
   const reason = String(body.reason || "").trim();
   const age = Number(body.age);
   if (name.length < 2 || name.length > 80) return res.status(400).json({ error: "Enter your name (2–80 characters)." });
-  if (!/^[6-9]\\d{9}$/.test(phone)) return res.status(400).json({ error: "Enter a valid 10-digit Indian mobile number." });
-  if (email && (email.length > 120 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) return res.status(400).json({ error: "Enter a valid email address, or leave it blank." });
+  if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: "Enter a valid 10-digit Indian mobile number." });
+  if (email && (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return res.status(400).json({ error: "Enter a valid email address, or leave it blank." });
   if (!Number.isInteger(age) || age < 1 || age > 120) return res.status(400).json({ error: "Enter an age from 1 to 120." });
   if (!(await serviceList()).includes(service)) return res.status(400).json({ error: "Choose a listed consultation concern." });
   if (!validDate(day) || day < istClock().day || day > dateAfter(istClock().day, 90)) return res.status(400).json({ error: "Choose a date within the next 90 days." });
@@ -460,8 +460,8 @@ app.post("/api/appointments", requireCsrf, asyncHandler(async (req, res) => {
       );
       if (duplicate.rowCount) throw Object.assign(new Error("An active booking for this consultation already exists on that day."), { code: "DUPLICATE_REQUEST" });
       await client.query(
-        \`INSERT INTO appointments(reference,access_hash,patient_name,patient_name_index,phone,phone_index,email,age,service,service_index,day,start_time,end_time,reason,status)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'CONFIRMED')\`,
+        `INSERT INTO appointments(reference,access_hash,patient_name,patient_name_index,phone,phone_index,email,age,service,service_index,day,start_time,end_time,reason,status)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'CONFIRMED')`,
         [reference, hashAccess(accessCode), encryptField(name), searchIndex(name), encryptField(phone), phoneIndex, encryptField(email), encryptField(age), encryptField(service), serviceIndex, day, slot.start, slot.end, encryptField(reason)]
       );
       await audit(client, reference, "patient", "CONFIRMED", "Patient booked an available appointment time online.");
@@ -537,22 +537,22 @@ app.get("/api/admin/appointments", requireAdmin, asyncHandler(async (req, res) =
   const day = String(req.query.day || "");
   const clauses = [];
   const args = [];
-  if (["REQUEST_RECEIVED", "CONFIRMED", "REJECTED", "CANCELLED"].includes(status)) { args.push(status); clauses.push(\`status=$\${args.length}\`); }
-  if (validDate(day)) { args.push(day); clauses.push(\`day=$\${args.length}\`); }
+  if (["REQUEST_RECEIVED", "CONFIRMED", "REJECTED", "CANCELLED"].includes(status)) { args.push(status); clauses.push(`status=$${args.length}`); }
+  if (validDate(day)) { args.push(day); clauses.push(`day=$${args.length}`); }
   if (term) {
     const idx = searchIndex(term);
-    args.push(idx, idx, \`%\${term}%\`);
-    clauses.push(\`(patient_name_index=$\${args.length - 2} OR phone_index=$\${args.length - 1} OR reference ILIKE $\${args.length})\`);
+    args.push(idx, idx, `%${term}%`);
+    clauses.push(`(patient_name_index=$${args.length - 2} OR phone_index=$${args.length - 1} OR reference ILIKE $${args.length})`);
   }
   const where = clauses.length ? "WHERE " + clauses.join(" AND ") : "";
-  const rows = await pool.query(\`SELECT *,day::text AS day_text FROM appointments \${where} ORDER BY day DESC,start_time DESC LIMIT 300\`, args);
+  const rows = await pool.query(`SELECT *,day::text AS day_text FROM appointments ${where} ORDER BY day DESC,start_time DESC LIMIT 300`, args);
   const stats = await pool.query("SELECT status,count(*)::int AS count FROM appointments GROUP BY status");
   res.json({ appointments: rows.rows.map(row => safeAppointment({ ...row, day: row.day_text })), stats: stats.rows });
 }));
 app.get("/api/admin/appointments/:ref", requireAdmin, asyncHandler(async (req, res) => {
   const row = await getAppointment(req.params.ref);
   if (!row) return res.status(404).json({ error: "Appointment not found." });
-  const events = await pool.query("SELECT actor,action,details,created_at AS \\"createdAt\\" FROM appointment_events WHERE reference=$1 ORDER BY id DESC", [row.reference]);
+  const events = await pool.query("SELECT actor,action,details,created_at AS \"createdAt\" FROM appointment_events WHERE reference=$1 ORDER BY id DESC", [row.reference]);
   res.json({ appointment: safeAppointment(row), events: events.rows.map(event => ({ ...event, details: decryptField(event.details) })) });
 }));
 app.get("/api/admin/appointments/:ref/document", requireAdmin, asyncHandler(async (req, res, next) => {
@@ -593,7 +593,7 @@ app.post("/api/admin/appointments/:ref/reschedule", requireAdmin, requireCsrf, a
     const conflict = await client.query("SELECT 1 FROM appointments WHERE reference<>$1 AND day=$2 AND status IN ('REQUEST_RECEIVED','CONFIRMED') AND start_time<$3 AND end_time>$4 LIMIT 1", [row.reference, day, slot.end, slot.start]);
     if (conflict.rowCount) throw Object.assign(new Error("That time was just booked."), { code: "SLOT_CONFLICT" });
     await client.query("UPDATE appointments SET day=$1,start_time=$2,end_time=$3,updated_at=now() WHERE reference=$4", [day, slot.start, slot.end, row.reference]);
-    await audit(client, row.reference, req.session.adminEmail, "RESCHEDULED", \`\${row.day} \${row.start_time} to \${day} \${slot.start}; clinic staff must contact the patient.\`);
+    await audit(client, row.reference, req.session.adminEmail, "RESCHEDULED", `${row.day} ${row.start_time} to ${day} ${slot.start}; clinic staff must contact the patient.`);
   }).catch(error => {
     if (error.code === "SLOT_CONFLICT") throw Object.assign(error, { status: 409 });
     throw error;
@@ -607,27 +607,27 @@ app.get("/api/admin/settings", requireAdmin, asyncHandler(async (req, res) => {
   res.json({ settings: values, holidays: holidays.rows });
 }));
 app.get("/api/admin/blocked-slots", requireAdmin, asyncHandler(async (req, res) => {
-  const result = await pool.query("SELECT day::text AS day,start_time AS start,end_time AS \\"end\\",reason FROM blocked_slots ORDER BY day,start_time");
+  const result = await pool.query("SELECT day::text AS day,start_time AS start,end_time AS \"end\",reason FROM blocked_slots ORDER BY day,start_time");
   res.json({ blocked: result.rows });
 }));
 app.put("/api/admin/settings", requireAdmin, requireCsrf, asyncHandler(async (req, res) => {
   const body = req.body || {};
-  const phone = String(body.phone || "").replace(/\\s+/g, "");
-  const whatsapp = String(body.whatsapp || "").replace(/\\s+/g, "");
+  const phone = String(body.phone || "").replace(/\s+/g, "");
+  const whatsapp = String(body.whatsapp || "").replace(/\s+/g, "");
   const duration = Number(body.duration);
-  if (!/^\\d{10,15}$/.test(phone) || !/^\\d{10,15}$/.test(whatsapp)) return res.status(400).json({ error: "Enter valid phone numbers (10–15 digits)." });
+  if (!/^\d{10,15}$/.test(phone) || !/^\d{10,15}$/.test(whatsapp)) return res.status(400).json({ error: "Enter valid phone numbers (10–15 digits)." });
   if (!Number.isInteger(duration) || duration < 15 || duration > 240) return res.status(400).json({ error: "Slot duration must be 15 to 240 minutes." });
   const schedule = {};
   for (let day = 0; day < 7; day++) {
     const plan = body.schedule?.[day];
     if (!plan || plan.open === "" || plan.close === "") continue;
-    if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(plan.open) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(plan.close) || toMinutes(plan.open) >= toMinutes(plan.close) || toMinutes(plan.open) % 15 || toMinutes(plan.close) % 15) return res.status(400).json({ error: "Set valid 15-minute opening and closing times, or leave a day closed." });
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(plan.open) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(plan.close) || toMinutes(plan.open) >= toMinutes(plan.close) || toMinutes(plan.open) % 15 || toMinutes(plan.close) % 15) return res.status(400).json({ error: "Set valid 15-minute opening and closing times, or leave a day closed." });
     schedule[day] = { open: plan.open, close: plan.close };
   }
   const active = await pool.query("SELECT day::text AS day,start_time,end_time FROM appointments WHERE status IN ('REQUEST_RECEIVED','CONFIRMED') AND day >= $1", [istClock().day]);
   for (const appointment of active.rows) {
     const plan = schedule[new Date(appointment.day + "T00:00:00Z").getUTCDay()];
-    if (!plan || appointment.start_time < plan.open || appointment.end_time > plan.close) return res.status(409).json({ error: \`Existing active appointment on \${appointment.day} falls outside those hours. Reschedule or resolve it first.\` });
+    if (!plan || appointment.start_time < plan.open || appointment.end_time > plan.close) return res.status(409).json({ error: `Existing active appointment on ${appointment.day} falls outside those hours. Reschedule or resolve it first.` });
   }
   const address = String(body.address || "").trim().slice(0, 240);
   const locationNote = String(body.locationNote || "").trim().slice(0, 240);
@@ -679,7 +679,7 @@ app.post("/api/admin/blocked-slots", requireAdmin, requireCsrf, asyncHandler(asy
   const day = String(req.body?.day || "");
   const start = String(req.body?.start || "");
   const reason = String(req.body?.reason || "").trim().slice(0, 100);
-  if (!validDate(day) || !/^\\d\\d:\\d\\d$/.test(start)) return res.status(400).json({ error: "Choose a valid date and time." });
+  if (!validDate(day) || !/^\d\d:\d\d$/.test(start)) return res.status(400).json({ error: "Choose a valid date and time." });
   const config = await publicConfig();
   const slot = (await generateSlots(day, config.duration, config.schedule)).find(x => x.start === start);
   if (!slot) return res.status(400).json({ error: "That time is outside the configured schedule." });
@@ -694,14 +694,14 @@ app.post("/api/admin/blocked-slots", requireAdmin, requireCsrf, asyncHandler(asy
 app.delete("/api/admin/blocked-slots", requireAdmin, requireCsrf, asyncHandler(async (req, res) => {
   const day = String(req.body?.day || "");
   const start = String(req.body?.start || "");
-  if (!validDate(day) || !/^\\d\\d:\\d\\d$/.test(start)) return res.status(400).json({ error: "Choose a valid date and time." });
+  if (!validDate(day) || !/^\d\d:\d\d$/.test(start)) return res.status(400).json({ error: "Choose a valid date and time." });
   await pool.query("DELETE FROM blocked_slots WHERE day=$1 AND start_time=$2", [day, start]);
   res.json({ ok: true });
 }));
 
 app.post("/api/maintenance/retention", asyncHandler(async (req, res) => {
   const secret = process.env.CRON_SECRET || "";
-  if (!secret || !sameHash(req.get("authorization") || "", \`Bearer \${secret}\`)) return res.status(401).json({ error: "Unauthorized." });
+  if (!secret || !sameHash(req.get("authorization") || "", `Bearer ${secret}`)) return res.status(401).json({ error: "Unauthorized." });
   const days = Number(await setting("record_retention_days")) || 0;
   if (days < 30 || days > 3650) return res.json({ deleted: 0, message: "Retention cleanup is not configured." });
   const cutoff = dateAfter(istClock().day, -days);
@@ -724,7 +724,7 @@ module.exports = app;
 module.exports.pool = pool;
 module.exports.ready = ready;
 if (require.main === module) {
-  const server = app.listen(PORT, HOST, () => console.log(\`Ramkumar Dermo Clinic listening on http://\${HOST}:\${PORT}\`));
+  const server = app.listen(PORT, HOST, () => console.log(`Ramkumar Dermo Clinic listening on http://${HOST}:${PORT}`));
   const stop = () => server.close(async () => { await pool.end(); process.exit(0); });
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
