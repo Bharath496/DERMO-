@@ -303,6 +303,8 @@ function pdfBuffer(appointment, clinic) {
       size: "A4", margin: 46,
       info: { Title: `Appointment ${appointment.reference}`, Author: clinic.name }
     });
+    const phoneDigits = String(clinic.phone || "").replace(/\\D/g, "");
+    const phoneDisplay = phoneDigits.length === 10 ? `+91 ${phoneDigits}` : phoneDigits ? `+${phoneDigits}` : "Not configured";
     const chunks = [];
     doc.on("data", chunk => chunks.push(chunk));
     doc.on("end", () => resolve(Buffer.concat(chunks)));
@@ -324,7 +326,7 @@ function pdfBuffer(appointment, clinic) {
     doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(18).text(clinic.name.toUpperCase(), 110, 36, { width: 390 });
     doc.fillColor("#c4e5dd").font("Helvetica").fontSize(9).text("DERMATOLOGY · APPOINTMENT RECORD", 110, 63);
     doc.fillColor("#f4fbf8").font("Helvetica").fontSize(9).text(clinic.address || "Coimbatore", 46, 108, { width: 470, lineGap: 2 });
-    doc.fillColor("#d8eee8").font("Helvetica").fontSize(9).text(`Clinic contact  +91 ${clinic.phone}`, 46, 145);
+    doc.fillColor("#d8eee8").font("Helvetica").fontSize(9).text(`Clinic contact  ${phoneDisplay}`, 46, 145);
 
     doc.fillColor("#153d4a").font("Helvetica-Bold").fontSize(20).text("Appointment details", 46, 207);
     doc.fillColor("#71858b").font("Helvetica").fontSize(9).text("Keep this document for your records. Your appointment status is shown below.", 46, 234);
